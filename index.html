@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camp Temptation — Protótipo</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game" class="phone-right">
+
+  <!-- Cena -->
+  <div id="stage">
+    <div id="bg"></div>
+    <div id="timeTag"></div>
+    <div id="portrait" class="hidden"><div class="p-initial"></div><div class="p-name"></div><img id="sprite" alt=""></div>
+    <div id="cg" class="hidden"><div class="cg-ph"></div><img id="cgImg" alt=""></div>
+  </div>
+
+  <!-- Caixa de diálogo -->
+  <div id="dialogue">
+    <div id="speaker"></div>
+    <div id="text"></div>
+    <div id="nameInput" class="hidden">
+      <input id="nameField" maxlength="16" placeholder="Seu nome" autocomplete="off">
+      <button id="nameOk">Confirmar</button>
+    </div>
+    <div id="advanceHint">▼</div>
+  </div>
+  <div id="choices"></div>
+
+  <!-- Celular -->
+  <button id="phoneToggle" title="Celular (C)">📱<span class="badge hidden" id="phoneBadge"></span></button>
+  <div id="phone" class="open">
+    <div class="phone-frame">
+      <div class="phone-status"><span id="clock">21:04</span><span>PinheiroAlto ▲ 🔋</span></div>
+      <div class="phone-header"><button id="phoneBack" class="hidden">‹</button><span id="phoneTitle">Início</span><button id="phoneMin" title="Ocultar (C)">—</button></div>
+      <div id="phoneScreen"></div>
+      <div class="phone-home-bar" id="phoneHome"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <!-- Tela de título -->
+  <div id="title" class="overlay">
+    <div class="title-box">
+      <h1>Camp<br><span>Temptation</span></h1>
+      <p class="sub">Protótipo jogável · Prólogo</p>
+      <label class="age"><input type="checkbox" id="ageCheck"> Tenho 18 anos ou mais e quero ver conteúdo adulto.</label>
+      <p class="fine">Todas as personagens são adultas (21 anos ou mais).</p>
+      <button id="btnNew" disabled>Novo jogo</button>
+      <button id="btnContinue" disabled>Continuar</button>
+      <p class="keys">Espaço / clique: avançar · C: celular · 1–3: escolhas</p>
+    </div>
+  </div>
+</div>
+
+<script src="story.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

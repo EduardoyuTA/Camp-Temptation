@@ -1,0 +1,58 @@
+# Camp Temptation — Mini-GDD (v0.1)
+
+**Gênero:** Visual Novel / Simulador de relacionamento e escolhas (+18)
+**Perspectiva:** Primeira pessoa
+**Protagonista:** homem adulto, com nome escolhido pelo jogador no início
+**Plataforma do protótipo:** Web (HTML/CSS/JS, sem dependências)
+**Classificação:** Somente adultos. Todas as personagens têm 21 anos ou mais, e isso é dito em texto no jogo.
+
+## Sinopse
+
+Depois de um ano esgotante, o protagonista ganha uma vaga no **Retiro Pinheiro Alto**, um resort rústico na serra que, por sete dias, recebe somente adultos: ex-alunos da universidade, staff e alguns convidados. Não há sinal de celular fora do lounge e da torre do lago, então o Wi-Fi do resort vira a ponte entre todo mundo.
+
+Ao longo da semana há trilhas, fogueiras, um festival no último dia e um boato: a coordenadora do retiro está escondendo o motivo real de o resort estar prestes a fechar. Cada personagem tem um motivo para estar ali, e as escolhas do jogador decidem com quem ele se aproxima, que segredos descobre e como a semana termina.
+
+**Estrutura:** 7 dias, cada dia dividido em Manhã, Tarde e Noite. Cada período tem uma cena de história e, em seguida, uma janela livre em que o jogador usa o celular para conversar e marcar encontros.
+
+## Personagens principais
+
+| | Valentina "Val" Rocha | Isabela Moreau | Luna Sato | Marina Duarte |
+|---|---|---|---|---|
+| **Idade** | 26 | 29 | 23 | 31 |
+| **Papel** | Instrutora de escalada e trilhas | Coordenadora do retiro | Mestranda em fotografia, convidada | Bartender do lounge |
+| **Personalidade** | Competitiva, direta, ri alto, odeia ficar parada | Perfeccionista, controlada, ironia seca | Introvertida, observadora, fala melhor por mensagem | Descontraída, provocadora, ótima ouvinte |
+| **Gosta de** | Desafios, honestidade, café forte | Planilhas, vinho tinto, silêncio | Luz do fim da tarde, filmes antigos | Música ao vivo, gente sem filtro |
+| **Não gosta de** | Quem desiste fácil | Improviso, atrasos | Ser fotografada | Gente que se leva a sério demais |
+| **Arco** | Uma lesão antiga ameaça a carreira; ela precisa aceitar ajuda | Tenta salvar o resort da família; aprende a dividir o peso | Faz um ensaio final para o mestrado; aprende a se mostrar | Planeja ir embora para abrir o próprio bar; decide o que quer ficar |
+| **Cor da UI** | Laranja | Vinho | Lilás | Turquesa |
+
+### Afinidade
+
+Escala de 0 a 100 por personagem, mostrada no app Contatos com cinco níveis:
+**Desconhecida (0)** → **Conhecida (15)** → **Amiga (35)** → **Próxima (60)** → **Íntima (85)**.
+
+Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. Cenas especiais exigem um nível mínimo e uma flag de história (por exemplo, "aceitou o convite da fogueira").
+
+## Celular (HUD)
+
+- Fica na lateral da tela durante o jogo. O botão 📱 ou a tecla **C** recolhe e expande. O lado (esquerdo ou direito) é configurável.
+- **Mensagens:** conversas por personagem, com notificações durante a história. Algumas mensagens têm respostas de escolha que mudam a afinidade.
+- **Galeria:** aba Fotos (recebidas por mensagem) e aba Cenas (cenas especiais e +18). Cenas bloqueadas mostram o requisito; desbloqueadas podem ser revistas.
+- **Contatos:** ficha, barra de afinidade e nível de cada personagem.
+- **Configurações:** volume, velocidade do texto, lado do celular, opacidade da caixa de diálogo, 3 slots de salvar/carregar (localStorage) e reinício.
+
+## Prólogo (jogável no protótipo)
+
+1. Chegada de van ao resort; o protagonista escolhe o próprio nome.
+2. Check-in com Isabela (primeira escolha de tom).
+3. Encontro com Val na trilha até o chalé (aceitar ou recusar o desafio).
+4. Luna fotografando o lago (respeitar ou não o espaço dela).
+5. Lounge com Marina (conversa no bar).
+6. Mensagens chegam no celular; o jogador responde e escolhe o convite da noite.
+7. Cena especial da noite com a personagem escolhida, desbloqueada na Galeria se a afinidade for suficiente.
+
+## Conteúdo adulto
+
+Toda a arte é carregada da pasta `assets/` (lista completa em `assets/LEIA-ME.md`). Enquanto um arquivo não existir, o jogo mostra o placeholder.
+
+O protótipo usa **placeholders** para as cenas +18 (cartões que indicam onde a arte e o roteiro entram). O sistema de desbloqueio e a revisita pela Galeria já funcionam; a arte e o texto explícitos são adicionados depois, no arquivo `story.js`, sem mudar o código.

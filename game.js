@@ -1,0 +1,488 @@
+/* =========================================================
+   Camp Temptation — motor do protótipo
+   Diálogo em 1ª pessoa, escolhas, afinidade e celular (HUD).
+   ========================================================= */
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const game = $("game");
+  const SAVE_KEY = "campTemptation.save.";
+  const SETTINGS_KEY = "campTemptation.settings";
+
+  /* ---------- Estado ---------- */
+  const newState = () => ({
+    node: "start", name: "Você", time: "",
+    aff: Object.fromEntries(Object.keys(CHARACTERS).map((k) => [k, 0])),
+    flags: {}, threads: {}, unread: {}, pending: {}, photos: []
+  });
+  let S = newState();
+  let replay = null; // { snapshot } quando revendo uma cena pela Galeria
+
+  const settings = Object.assign(
+    { volume: 60, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
+    JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")
+  );
+  const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+
+  /* ---------- Áudio (beeps gerados, sem arquivos) ---------- */
+  let actx = null;
+  function beep(freq = 660, dur = 0.06, type = "sine", gain = 0.15) {
+    if (!settings.volume) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.value = gain * (settings.volume / 100);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+      o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) { /* áudio indisponível */ }
+  }
+  const sfxNotify = () => { beep(880, 0.09); setTimeout(() => beep(1320, 0.12), 90); };
+  const sfxText = () => settings.sfx && beep(420 + Math.random() * 80, 0.025, "square", 0.04);
+  const sfxClick = () => beep(520, 0.05, "triangle");
+
+  /* ---------- Utilidades ---------- */
+  const fmt = (t) => (t || "").replace(/\{name\}/g, S.name);
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const clamp = (v) => Math.max(0, Math.min(100, v));
+  const level = (v) => AFFINITY_LEVELS.filter((l) => v >= l.min).pop();
+  const nextLevel = (v) => AFFINITY_LEVELS.find((l) => l.min > v);
+
+  function addAff(map) {
+    if (!map) return;
+    for (const [k, d] of Object.entries(map)) {
+      const before = level(S.aff[k]).label;
+      S.aff[k] = clamp(S.aff[k] + d);
+      const after = level(S.aff[k]).label;
+      if (d > 0 && before !== after) toast(CHARACTERS[k], `Afinidade com ${CHARACTERS[k].name}: ${after}`);
+    }
+    if (phone.screen === "contacts" || phone.screen === "contact" || phone.screen === "gallery") renderPhone();
+  }
+
+  /* ---------- Diálogo ---------- */
+  let typing = null, fullText = "", waitingInput = false;
+
+  function goto(id, restore = false) {
+    if (id === "__title") return showTitle();
+    const node = SCRIPT[id];
+    if (!node) return console.warn("Nó inexistente:", id);
+    S.node = id;
+    if (node.bg) $("bg").style.background = `url("${ART.bg(node.bg)}") center/cover no-repeat, ${BACKGROUNDS[node.bg]}`;
+
+    // Ilustração de tela cheia (CG)
+    const cg = $("cg");
+    if (node.cg) {
+      cg.querySelector(".cg-ph").textContent = `Ilustração: assets/cg/${node.cg}.jpg`;
+      const img = $("cgImg"); img.style.display = "";
+      img.onerror = () => { img.style.display = "none"; };
+      img.src = ART.cg(node.cg);
+      cg.classList.remove("hidden");
+    } else cg.classList.add("hidden");
+    if (node.time) { S.time = node.time; }
+    $("timeTag").textContent = S.time;
+    $("timeTag").classList.toggle("hidden", !S.time);
+
+    // Retrato: mostra a personagem indicada em 'show'; sem 'show', ninguém em cena
+    const p = $("portrait");
+    if (node.show) {
+      const c = CHARACTERS[node.show];
+      p.style.setProperty("--c", c.color);
+      p.querySelector(".p-initial").textContent = c.initial;
+      p.querySelector(".p-name").textContent = `${c.full} · ${c.age}`;
+      const key = node.show + "/" + (node.expr || "neutro");
+      if (p.dataset.who !== key) {
+        p.classList.add("hidden"); void p.offsetWidth;
+        const sp = $("sprite");
+        sp.onload = () => p.classList.add("has-art");
+        // Se a expressão não existir, tenta a "neutro"; se nem ela existir, fica a silhueta
+        sp.onerror = () => {
+          const neutral = ART.sprite(node.show, "neutro");
+          if (!sp.src.endsWith(neutral)) sp.src = neutral; else p.classList.remove("has-art");
+        };
+        sp.src = ART.sprite(node.show, node.expr || "neutro");
+      }
+      p.dataset.who = key; p.classList.remove("hidden");
+    } else { p.classList.add("hidden"); p.dataset.who = ""; }
+
+    // Falante
+    const sp = $("speaker");
+    if (node.speaker && node.speaker !== "me") {
+      sp.textContent = CHARACTERS[node.speaker].name;
+      sp.style.setProperty("--sc", CHARACTERS[node.speaker].color);
+    } else if (node.speaker === "me") {
+      sp.textContent = S.name; sp.style.setProperty("--sc", "#555");
+    } else sp.textContent = "";
+    $("text").classList.toggle("narration", !node.speaker);
+
+    // Ao carregar um save, as ações do nó já rodaram; na revisita, não chegam mensagens novas
+    if (!restore) (node.actions || []).filter((a) => !replay || !(a.msg || a.replies)).forEach(runAction);
+
+    $("choices").innerHTML = "";
+    $("nameInput").classList.add("hidden");
+    typeText(fmt(node.text));
+    autosave();
+  }
+
+  function typeText(t) {
+    clearInterval(typing);
+    fullText = t;
+    const el = $("text");
+    $("dialogue").classList.remove("ready");
+    if (settings.speed >= 100) { el.textContent = t; return finishTyping(); }
+    let i = 0;
+    el.textContent = "";
+    const delay = Math.max(4, 70 - settings.speed * 0.66);
+    typing = setInterval(() => {
+      i++; el.textContent = t.slice(0, i);
+      if (i % 3 === 0 && t[i] !== " ") sfxText();
+      if (i >= t.length) finishTyping();
+    }, delay);
+  }
+
+  function finishTyping() {
+    clearInterval(typing); typing = null;
+    $("text").textContent = fullText;
+    const node = SCRIPT[S.node];
+    if (node.input === "name") {
+      waitingInput = true;
+      $("nameInput").classList.remove("hidden");
+      $("nameField").value = S.name === "Você" ? "" : S.name;
+      setTimeout(() => $("nameField").focus(), 30);
+      return;
+    }
+    if (node.choices) return showChoices(node.choices);
+    if (node.wait && !S.flags[node.wait]) checkWaitDone();
+    $("dialogue").classList.add("ready");
+  }
+
+  function showChoices(list) {
+    const box = $("choices");
+    box.innerHTML = "";
+    list.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}`;
+      b.onclick = (e) => { e.stopPropagation(); choose(c); };
+      box.appendChild(b);
+    });
+  }
+
+  function choose(c) {
+    sfxClick();
+    $("choices").innerHTML = "";
+    addAff(c.aff);
+    if (c.flag) S.flags[c.flag] = true;
+    goto(c.next);
+  }
+
+  function advance() {
+    if (waitingInput) return;
+    if (typing) return finishTyping();
+    const node = SCRIPT[S.node];
+    if (node.choices) return;
+    if (node.endScene && replay) return endReplay();
+    if (node.wait && !S.flags[node.wait]) {
+      if (checkWaitDone()) return;
+      openPhone(); phoneGo("messages");
+      return toast(null, "Responda uma mensagem no celular para continuar.");
+    }
+    if (node.next) { sfxClick(); goto(node.next); }
+  }
+
+  // Se não resta nenhuma resposta pendente, a espera termina e segue o 'next'.
+  function checkWaitDone() {
+    const node = SCRIPT[S.node];
+    if (!node.wait || S.flags[node.wait]) return false;
+    if (Object.keys(S.pending).length === 0) { goto(node.next); return true; }
+    return false;
+  }
+
+  function confirmName() {
+    const v = $("nameField").value.trim();
+    S.name = v || "Você";
+    waitingInput = false;
+    sfxClick();
+    goto(SCRIPT[S.node].next);
+  }
+
+  /* ---------- Ações de roteiro ---------- */
+  function runAction(a) {
+    if (a.flag && !a.msg && !a.replies) S.flags[a.flag] = true;
+    if (a.aff && !a.replies) addAff(a.aff);
+    if (a.msg) {
+      const msg = { from: a.from || a.msg, text: fmt(a.text) };
+      if (a.photo) { msg.photo = a.photo; if (!S.photos.includes(a.photo)) S.photos.push(a.photo); }
+      (S.threads[a.msg] = S.threads[a.msg] || []).push(msg);
+      if (!(phone.screen === "chat" && phone.chat === a.msg && phoneIsOpen())) {
+        S.unread[a.msg] = (S.unread[a.msg] || 0) + 1;
+        toast(CHARACTERS[a.msg], a.photo ? "📷 Enviou uma foto" : msg.text);
+      }
+      sfxNotify();
+    }
+    if (a.replies) S.pending[a.replies.char] = a.replies.options;
+    updateBadge(); renderPhone();
+  }
+
+  function reply(char, opt) {
+    sfxClick();
+    delete S.pending[char];
+    S.threads[char].push({ from: "me", text: fmt(opt.text) });
+    addAff(opt.aff);
+    if (opt.flag) S.flags[opt.flag] = true;
+    renderPhone();
+    setTimeout(() => {
+      if (opt.answer) {
+        S.threads[char].push({ from: char, text: fmt(opt.answer) });
+        sfxNotify(); renderPhone();
+      }
+      if (opt.goto) {
+        // Um convite aceito cancela os outros convites da mesma noite
+        for (const [k, opts] of Object.entries(S.pending)) if (opts.some((o) => o.goto)) delete S.pending[k];
+        updateBadge();
+        setTimeout(() => { closePhone(); goto(opt.goto); }, 900);
+      } else if (SCRIPT[S.node].wait) checkWaitDone();
+      autosave();
+    }, 650);
+  }
+
+  /* ---------- Celular ---------- */
+  const phone = { screen: "home", chat: null, contact: null, tab: "photos", view: null };
+  const phoneIsOpen = () => !game.classList.contains("phone-closed");
+  function openPhone() { game.classList.remove("phone-closed"); renderPhone(); }
+  function closePhone() { game.classList.add("phone-closed"); }
+  function togglePhone() { sfxClick(); phoneIsOpen() ? closePhone() : openPhone(); }
+
+  const TITLES = { home: "Início", messages: "Mensagens", chat: "", gallery: "Galeria", viewer: "Foto", contacts: "Contatos", contact: "", settings: "Configurações" };
+  const PARENT = { messages: "home", chat: "messages", gallery: "home", viewer: "gallery", contacts: "home", contact: "contacts", settings: "home" };
+
+  function phoneGo(screen, arg) {
+    phone.screen = screen;
+    if (screen === "chat") { phone.chat = arg; delete S.unread[arg]; updateBadge(); }
+    if (screen === "contact") phone.contact = arg;
+    if (screen === "viewer") phone.view = arg;
+    renderPhone();
+  }
+
+  function updateBadge() {
+    const n = Object.values(S.unread).reduce((a, b) => a + b, 0) + Object.keys(S.pending).length;
+    const b = $("phoneBadge");
+    b.textContent = n; b.classList.toggle("hidden", !n);
+    return n;
+  }
+
+  const img = (src, cls = "") => `<img class="${cls}" src="${src}" alt="" onerror="this.remove()">`;
+  const avatar = (k) => `<div class="avatar" style="--c:${CHARACTERS[k].color}">${CHARACTERS[k].initial}${img(ART.avatar(k))}</div>`;
+  const photoTile = (id, cls = "") => { const p = PHOTOS[id]; return `<div class="ph ${cls}" style="background:${p.grad}" data-photo="${id}">${p.icon}${img(ART.photo(id), "art")}<div class="ph-cap">${esc(p.title)}</div></div>`; };
+  const sceneUnlocked = (sc) => !!S.flags[sc.req.flag] && S.aff[sc.char] >= sc.req.aff;
+
+  function renderPhone() {
+    const scr = $("phoneScreen");
+    const s = phone.screen;
+    $("phoneBack").classList.toggle("hidden", s === "home");
+    $("phoneTitle").textContent = s === "chat" ? CHARACTERS[phone.chat].full : s === "contact" ? CHARACTERS[phone.contact].name : TITLES[s];
+    const d = new Date(); $("clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    let h = "";
+
+    if (s === "home") {
+      const unreadMsgs = Object.values(S.unread).reduce((a, b) => a + b, 0) + Object.keys(S.pending).length;
+      const apps = [
+        ["messages", "💬", "Mensagens", unreadMsgs],
+        ["gallery", "🖼️", "Galeria", 0],
+        ["contacts", "👥", "Contatos", 0],
+        ["settings", "⚙️", "Configurações", 0]
+      ];
+      h = `<div class="home-greet">Retiro Pinheiro Alto · ${esc(S.time || "")}</div><div class="apps">` +
+        apps.map(([id, ico, lbl, n]) => `<button class="app" data-go="${id}"><span class="ico">${ico}</span>${lbl}${n ? `<span class="badge">${n}</span>` : ""}</button>`).join("") + `</div>`;
+    }
+
+    if (s === "messages") {
+      const ks = Object.keys(S.threads);
+      if (!ks.length) h = `<p style="opacity:.6;padding:10px">Nenhuma conversa ainda.</p>`;
+      ks.forEach((k) => {
+        const last = S.threads[k][S.threads[k].length - 1];
+        const hasNew = S.unread[k] || S.pending[k];
+        h += `<div class="list-item" data-chat="${k}">${avatar(k)}<div class="li-body"><div class="li-name">${CHARACTERS[k].full}</div>
+          <div class="li-sub">${last.from === "me" ? "Você: " : ""}${last.photo ? "📷 " : ""}${esc(last.text)}</div></div>${hasNew ? '<div class="dot"></div>' : ""}</div>`;
+      });
+    }
+
+    if (s === "chat") {
+      const k = phone.chat;
+      h = `<div class="chat">` + (S.threads[k] || []).map((m) =>
+        `<div class="bubble ${m.from === "me" ? "me" : "them"}">${m.photo ? photoTile(m.photo, "thumb") : ""}${esc(m.text)}</div>`).join("") + `</div>`;
+      if (S.pending[k]) h += `<div class="replies">` + S.pending[k].map((o, i) => `<button data-reply="${i}">${esc(fmt(o.text))}</button>`).join("") + `</div>`;
+    }
+
+    if (s === "gallery") {
+      h = `<div class="tabs"><button data-tab="photos" class="${phone.tab === "photos" ? "on" : ""}">Fotos (${S.photos.length})</button>
+           <button data-tab="scenes" class="${phone.tab === "scenes" ? "on" : ""}">Cenas</button></div>`;
+      if (phone.tab === "photos") {
+        h += S.photos.length ? `<div class="grid">${S.photos.map((id) => photoTile(id, "thumb")).join("")}</div>` : `<p style="opacity:.6">Nenhuma foto recebida.</p>`;
+      } else {
+        h += SCENES.map((sc) => {
+          const c = CHARACTERS[sc.char], ok = sceneUnlocked(sc);
+          const req = [];
+          if (!S.flags[sc.req.flag]) req.push("Viva este momento na história");
+          if (S.aff[sc.char] < sc.req.aff) req.push(`Afinidade ${sc.req.aff}+ com ${c.name} (agora ${S.aff[sc.char]})`);
+          return `<div class="scene ${ok ? "" : "locked"}" style="--c:${c.color}"><div class="thumbcg">${img(ART.cg(sc.id))}</div><div class="st">${ok ? "" : "🔒 "}${esc(sc.title)}${sc.adult ? '<span class="tag18">+18</span>' : ""}</div>
+            <div class="sr">${ok ? "Desbloqueada" : req.join(" · ")}</div>${ok ? `<button data-scene="${sc.id}">▶ Rever</button>` : ""}</div>`;
+        }).join("");
+      }
+    }
+
+    if (s === "viewer") {
+      const p = PHOTOS[phone.view];
+      h = `<div class="viewer">${photoTile(phone.view)}<p>De: ${CHARACTERS[p.char].full}</p></div>`;
+    }
+
+    if (s === "contacts") {
+      Object.keys(CHARACTERS).forEach((k) => {
+        const c = CHARACTERS[k], v = S.aff[k];
+        h += `<div class="list-item" data-contact="${k}">${avatar(k)}<div class="li-body"><div class="li-name">${c.full}</div>
+          <div class="bar" style="--c:${c.color}"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label}</span><span>${v}/100</span></div></div></div>`;
+      });
+    }
+
+    if (s === "contact") {
+      const k = phone.contact, c = CHARACTERS[k], v = S.aff[k], nl = nextLevel(v);
+      h = `<div class="contact-card" style="--c:${c.color}">${avatar(k)}<h3>${c.full}</h3><div class="role">${c.age} anos · ${c.role}</div>
+        <div class="bar"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label} (${v})</span><span>${nl ? `Próximo: ${nl.label} em ${nl.min}` : "Máximo"}</span></div>
+        <div class="facts"><p>${c.bio}</p><p style="margin-top:8px"><b>Gosta:</b> ${c.likes}</p><p><b>Não gosta:</b> ${c.dislikes}</p></div></div>`;
+    }
+
+    if (s === "settings") {
+      const slots = [1, 2, 3].map((n) => {
+        const raw = localStorage.getItem(SAVE_KEY + n);
+        const info = raw ? JSON.parse(raw) : null;
+        return `<div class="slot"><div class="si"><b>Slot ${n}</b><br>${info ? `${esc(info.state.time || "")} · ${new Date(info.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : "Vazio"}</div>
+          <button data-save="${n}">Salvar</button><button data-load="${n}" ${info ? "" : "disabled"}>Carregar</button></div>`;
+      }).join("");
+      const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${key}" data-val="${v}" class="${String(settings[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+      h = `<div class="set-row"><label>Volume <span>${settings.volume}%</span></label><input type="range" min="0" max="100" value="${settings.volume}" data-range="volume"></div>
+        <div class="set-row"><label>Velocidade do texto <span>${settings.speed >= 100 ? "Instantâneo" : settings.speed}</span></label><input type="range" min="5" max="100" value="${settings.speed}" data-range="speed"></div>
+        <div class="set-row"><label>Opacidade da caixa de diálogo <span>${settings.dlgAlpha}%</span></label><input type="range" min="30" max="100" value="${settings.dlgAlpha}" data-range="dlgAlpha"></div>
+        <div class="set-row"><label>Som de digitação</label>${seg("sfx", [[true, "Ligado"], [false, "Desligado"]])}</div>
+        <div class="set-row"><label>Lado do celular</label>${seg("side", [["left", "Esquerda"], ["right", "Direita"]])}</div>
+        <div class="set-row"><label>Salvar / carregar</label>${slots}</div>
+        <button class="danger" data-title="1">Voltar à tela inicial</button>`;
+    }
+
+    scr.innerHTML = h;
+    if (s === "chat") scr.scrollTop = scr.scrollHeight;
+  }
+
+  // Cliques dentro do celular (delegação)
+  $("phoneScreen").addEventListener("click", (e) => {
+    const t = e.target.closest("[data-go],[data-chat],[data-reply],[data-tab],[data-photo],[data-scene],[data-contact],[data-save],[data-load],[data-set],[data-title]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.go) { sfxClick(); phoneGo(d.go); }
+    else if (d.chat) { sfxClick(); phoneGo("chat", d.chat); }
+    else if (d.reply !== undefined) reply(phone.chat, S.pending[phone.chat][+d.reply]);
+    else if (d.tab) { phone.tab = d.tab; renderPhone(); }
+    else if (d.photo) { sfxClick(); phoneGo("viewer", d.photo); }
+    else if (d.scene) startReplay(SCENES.find((x) => x.id === d.scene));
+    else if (d.contact) { sfxClick(); phoneGo("contact", d.contact); }
+    else if (d.save) { saveSlot(d.save); }
+    else if (d.load) { loadSlot(d.load); }
+    else if (d.set) { settings[d.set] = d.val === "true" ? true : d.val === "false" ? false : d.val; applySettings(); renderPhone(); }
+    else if (d.title) showTitle();
+  });
+  $("phoneScreen").addEventListener("input", (e) => {
+    const k = e.target.dataset.range;
+    if (!k) return;
+    settings[k] = +e.target.value; applySettings();
+    e.target.previousElementSibling.querySelector("span").textContent =
+      k === "speed" ? (settings.speed >= 100 ? "Instantâneo" : settings.speed) : settings[k] + "%";
+  });
+  $("phoneScreen").addEventListener("change", (e) => { if (e.target.dataset.range === "volume") beep(660, 0.1); });
+
+  $("phoneBack").onclick = () => { sfxClick(); phoneGo(PARENT[phone.screen] || "home"); };
+  $("phoneHome").onclick = () => { sfxClick(); phoneGo("home"); };
+  $("phoneMin").onclick = togglePhone;
+  $("phoneToggle").onclick = togglePhone;
+
+  function applySettings() {
+    game.classList.toggle("phone-left", settings.side === "left");
+    game.classList.toggle("phone-right", settings.side !== "left");
+    game.style.setProperty("--dlg-alpha", settings.dlgAlpha / 100);
+    saveSettings();
+  }
+
+  /* ---------- Revisitar cena (Galeria) ---------- */
+  function startReplay(sc) {
+    sfxClick();
+    replay = { snapshot: JSON.stringify(S), scene: sc };
+    closePhone();
+    toast(CHARACTERS[sc.char], `Revendo: ${sc.title}`);
+    goto(sc.start);
+  }
+  function endReplay() {
+    S = JSON.parse(replay.snapshot);
+    replay = null;
+    goto(S.node, true);
+    openPhone(); phone.tab = "scenes"; phoneGo("gallery");
+  }
+
+  /* ---------- Salvar / carregar ---------- */
+  function autosave() { if (!replay) localStorage.setItem(SAVE_KEY + "auto", JSON.stringify({ at: Date.now(), state: S })); }
+  function saveSlot(n) {
+    const st = replay ? JSON.parse(replay.snapshot) : S;
+    localStorage.setItem(SAVE_KEY + n, JSON.stringify({ at: Date.now(), state: st }));
+    sfxNotify(); toast(null, `Jogo salvo no slot ${n}.`); renderPhone();
+  }
+  function loadSlot(n) {
+    const raw = localStorage.getItem(SAVE_KEY + n);
+    if (!raw) return;
+    S = Object.assign(newState(), JSON.parse(raw).state);
+    replay = null; hideTitle(); updateBadge();
+    goto(S.node, true);
+    toast(null, n === "auto" ? "Progresso retomado." : `Slot ${n} carregado.`);
+    renderPhone();
+  }
+
+  /* ---------- Toast ---------- */
+  let toastTimer = null;
+  function toast(char, text) {
+    const t = $("toast");
+    t.innerHTML = (char ? `<div class="avatar" style="--c:${char.color};width:28px;height:28px;font-size:13px">${char.initial}${img(ART.avatar(Object.keys(CHARACTERS).find((x) => CHARACTERS[x] === char)))}</div>` : "") +
+      `<div>${char ? `<b>${esc(char.name)}</b><br>` : ""}${esc(text)}</div>`;
+    t.classList.remove("hidden"); t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
+    t.onclick = () => { t.classList.add("hidden"); if (char) { openPhone(); const k = Object.keys(CHARACTERS).find((x) => CHARACTERS[x] === char); if (S.threads[k]) phoneGo("chat", k); } };
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add("hidden"), 3200);
+  }
+
+  /* ---------- Tela de título ---------- */
+  function showTitle() {
+    clearInterval(typing); typing = null; replay = null;
+    $("title").classList.remove("hidden");
+    $("btnContinue").disabled = !($("ageCheck").checked && localStorage.getItem(SAVE_KEY + "auto"));
+  }
+  function hideTitle() { $("title").classList.add("hidden"); }
+  $("ageCheck").onchange = () => {
+    $("btnNew").disabled = !$("ageCheck").checked;
+    $("btnContinue").disabled = !($("ageCheck").checked && localStorage.getItem(SAVE_KEY + "auto"));
+  };
+  $("btnNew").onclick = () => {
+    S = newState(); replay = null; hideTitle(); updateBadge();
+    phone.screen = "home"; game.classList.add("phone-closed");
+    goto("start");
+  };
+  $("btnContinue").onclick = () => loadSlot("auto");
+
+  /* ---------- Entrada ---------- */
+  $("dialogue").addEventListener("click", (e) => { if (!e.target.closest("#nameInput")) advance(); });
+  $("stage").addEventListener("click", advance);
+  $("nameOk").onclick = confirmName;
+  $("nameField").addEventListener("keydown", (e) => { if (e.key === "Enter") confirmName(); e.stopPropagation(); });
+  document.addEventListener("keydown", (e) => {
+    if (!$("title").classList.contains("hidden")) return;
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "c" || e.key === "C") return togglePhone();
+    if (e.key === " " || e.key === "Enter") { e.preventDefault(); return advance(); }
+    if (/^[1-9]$/.test(e.key)) { const b = $("choices").children[+e.key - 1]; if (b) b.click(); }
+    if (e.key === "Escape" && phoneIsOpen() && phone.screen !== "home") phoneGo(PARENT[phone.screen] || "home");
+  });
+
+  applySettings();
+  renderPhone();
+  showTitle();
+})();
