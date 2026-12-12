@@ -79,3 +79,27 @@ Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. Cena
 Toda a arte é carregada da pasta `assets/` (lista completa em `assets/LEIA-ME.md`). Enquanto um arquivo não existir, o jogo mostra o placeholder.
 
 O protótipo usa **placeholders** para as cenas +18 (cartões que indicam onde a arte e o roteiro entram). O sistema de desbloqueio e a revisita pela Galeria já funcionam; a arte e o texto explícitos são adicionados depois, no arquivo `story.js`, sem mudar o código.
+
+## Dia 1 (jogável)
+
+O primeiro dia inteiro no retiro, depois da chegada. Arquivo: `day1.js`.
+
+**Sobrenatural:** cada rota puxa uma lenda de acampamento brasileira. Toda aparição começa ambígua, com uma explicação racional possível que vai ficando cada vez mais difícil de sustentar.
+
+| Lenda | O que acontece | Rota |
+|---|---|---|
+| Curupira | Pegadas de pés virados para trás e a bússola girando no círculo de 13 pedras | Camila |
+| Boitatá | Luzes azuis andando na crista e uma marca queimada e morna na rocha | Val |
+| Iara | Uma mulher dentro do lago nas fotos e um canto sem palavras na água | Luna |
+| Saci | Garrafas que somem, cadeiras viradas, panos com nó e um gorro vermelho | Marina |
+| Dama do Chalé 13 | Adèle Moreau, hóspede de 1987, tia-avó da Isabela. Bate 13 vezes nas portas | Isabela e Helena |
+
+**Fluxo:**
+1. **Manhã:** quem aceitou a orientação da Camila vai até o círculo de pedras com ela. Quem recusou encontra as pegadas na varanda e cruza com a Val. A Luna manda a foto do lago, com resposta de escolha.
+2. **Café:** Helena anuncia a Noite das Lendas e a regra da cerca norte. O jogador escolhe a mesa: Luna, instrutores, Isabela ou Marina.
+3. **Tarde livre:** escalada com a Val, ensaio com a Luna, arquivo com a Isabela ou bar com a Marina.
+4. **Noite das Lendas:** Camila, Val e Helena contam suas histórias. Luzes azuis aparecem na crista, alguém grita no lago e há pegadas de mulher saindo da água. Luna fotografa uma mulher de branco.
+5. **Volta ao chalé:** o jogador escolhe quem o acompanha. A opção só aparece com afinidade ou flag suficiente, e voltar sozinho leva às ruínas do Chalé 13. Cada uma das 6 noites vira uma cena na Galeria.
+6. **Madrugada:** um número desconhecido manda mensagem e alguém bate 12 vezes na porta. "Falta uma."
+
+**Ganchos para o Dia 2:** as ruínas do Chalé 13, o que existe além da cerca norte, a verdade da Helena sobre 1987, as luzes do Boitatá e a 13ª batida.

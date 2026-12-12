@@ -16,7 +16,8 @@ Abra o `index.html` no navegador. Não precisa instalar nada.
 
 | Arquivo | O que tem |
 |---|---|
-| `story.js` | Todo o conteúdo: personagens, roteiro, fotos, cenas e o mapa de arte (`ART`) |
+| `story.js` | Personagens, chegada (prólogo), fotos, cenas e o mapa de arte (`ART`) |
+| `day1.js` | Dia 1: manhã, tarde, Noite das Lendas e as noites das 6 rotas |
 | `game.js` | Motor: diálogo, escolhas, afinidade, celular, salvar/carregar |
 | `style.css` | Visual do jogo e do celular |
 | `index.html` | Página do jogo |

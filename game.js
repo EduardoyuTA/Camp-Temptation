@@ -47,6 +47,16 @@
   const level = (v) => AFFINITY_LEVELS.filter((l) => v >= l.min).pop();
   const nextLevel = (v) => AFFINITY_LEVELS.find((l) => l.min > v);
 
+  // Condição: { flag: "x" } | { notFlag: "x" } | { aff: { val: 20 } } | { any: [cond, ...] }
+  function test(cond) {
+    if (!cond) return true;
+    if (cond.any) return cond.any.some(test);
+    if (cond.flag && !S.flags[cond.flag]) return false;
+    if (cond.notFlag && S.flags[cond.notFlag]) return false;
+    if (cond.aff) for (const [k, v] of Object.entries(cond.aff)) if ((S.aff[k] || 0) < v) return false;
+    return true;
+  }
+
   function addAff(map) {
     if (!map) return;
     for (const [k, d] of Object.entries(map)) {
@@ -79,6 +89,8 @@
     } else cg.classList.add("hidden");
     if (node.time) { S.time = node.time; }
     $("timeTag").textContent = S.time;
+    game.classList.remove("fx-flicker", "fx-shake", "fx-dark");
+    if (node.fx) { void game.offsetWidth; node.fx.split(" ").forEach((f) => game.classList.add("fx-" + f)); }
     $("timeTag").classList.toggle("hidden", !S.time);
 
     // Retrato: mostra a personagem indicada em 'show'; sem 'show', ninguém em cena
@@ -113,6 +125,7 @@
     } else sp.textContent = "";
     $("text").classList.toggle("narration", !node.speaker);
 
+    if (node.flag && !restore) S.flags[node.flag] = true;
     // Ao carregar um save, as ações do nó já rodaram; na revisita, não chegam mensagens novas
     if (!restore) (node.actions || []).filter((a) => !replay || !(a.msg || a.replies)).forEach(runAction);
 
@@ -157,7 +170,7 @@
   function showChoices(list) {
     const box = $("choices");
     box.innerHTML = "";
-    list.forEach((c, i) => {
+    list.filter((c) => test(c.if)).forEach((c, i) => {
       const b = document.createElement("button");
       b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}`;
       b.onclick = (e) => { e.stopPropagation(); choose(c); };
@@ -184,7 +197,10 @@
       openPhone(); phoneGo("messages");
       return toast(null, "Responda uma mensagem no celular para continuar.");
     }
-    if (node.next) { sfxClick(); goto(node.next); }
+    // 'branch': [{ if, next }] escolhe o próximo nó conforme flags/afinidade
+    const br = (node.branch || []).find((b) => test(b.if));
+    const nxt = br ? br.next : node.next;
+    if (nxt) { sfxClick(); goto(nxt); }
   }
 
   // Se não resta nenhuma resposta pendente, a espera termina e segue o 'next'.
@@ -334,7 +350,7 @@
     }
 
     if (s === "contacts") {
-      Object.keys(CHARACTERS).forEach((k) => {
+      Object.keys(CHARACTERS).filter((k) => !CHARACTERS[k].hidden).forEach((k) => {
         const c = CHARACTERS[k], v = S.aff[k];
         h += `<div class="list-item" data-contact="${k}">${avatar(k)}<div class="li-body"><div class="li-name">${c.full}</div>
           <div class="bar" style="--c:${c.color}"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label}</span><span>${v}/100</span></div></div></div>`;
@@ -432,7 +448,9 @@
   function loadSlot(n) {
     const raw = localStorage.getItem(SAVE_KEY + n);
     if (!raw) return;
-    S = Object.assign(newState(), JSON.parse(raw).state);
+    const loaded = JSON.parse(raw).state;
+    S = Object.assign(newState(), loaded);
+    S.aff = Object.assign(newState().aff, loaded.aff); // saves antigos não têm personagens novas
     replay = null; hideTitle(); updateBadge();
     goto(S.node, true);
     toast(null, n === "auto" ? "Progresso retomado." : `Slot ${n} carregado.`);

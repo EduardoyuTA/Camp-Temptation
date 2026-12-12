@@ -124,11 +124,11 @@ const SCENES = [
      endScene marca o fim de uma cena (volta à Galeria em revisita)
    --------------------------------------------------------- */
 const SCRIPT = {
-  start: { bg: "road", time: "Dia 1 · Tarde", text: "A van sacode na última curva de terra. Pela janela, a placa de madeira aparece entre os pinheiros: RETIRO PINHEIRO ALTO — SOMENTE ADULTOS.", next: "start_2" },
+  start: { bg: "road", time: "Chegada · Tarde", text: "A van sacode na última curva de terra. Pela janela, a placa de madeira aparece entre os pinheiros: RETIRO PINHEIRO ALTO — SOMENTE ADULTOS.", next: "start_2" },
   start_2: { bg: "road", text: "Sete dias sem prazo, sem chefe e, segundo o folheto, sem sinal de celular fora do lounge. Eu ainda não sei se isso é um presente ou uma armadilha.", next: "start_name" },
   start_name: { bg: "road", text: "O motorista olha pelo retrovisor: \"Nome pra lista de chegada?\"", input: "name", next: "lobby_1" },
 
-  lobby_1: { bg: "lobby", time: "Dia 1 · Tarde", text: "A recepção cheira a madeira e café. Atrás do balcão, uma mulher de colete verde-oliva e coque trançado digita num tablet sem olhar para cima.", next: "lobby_2" },
+  lobby_1: { bg: "lobby", time: "Chegada · Tarde", text: "A recepção cheira a madeira e café. Atrás do balcão, uma mulher de colete verde-oliva e coque trançado digita num tablet sem olhar para cima.", next: "lobby_2" },
   lobby_2: { bg: "lobby", show: "isa", speaker: "isa", text: "{name}? Você é o último da lista. A van estava prevista para as 15h. São 15h40.", next: "lobby_3" },
   lobby_3: { bg: "lobby", show: "isa", speaker: "isa", text: "Isabela Moreau, coordenadora. Chalé 7, wi-fi \"PinheiroAlto\", senha no verso do mapa. Alguma pergunta?",
     choices: [
@@ -155,7 +155,7 @@ const SCRIPT = {
   hel_5: { bg: "lobby", show: "hel", speaker: "hel", text: "Isabela, coloca o rapaz na trilha antes que escureça. (Para mim:) A gente se vê por aí.",
     actions: [ { msg: "hel", from: "hel", text: "Meu número, caso o chalé 7 dê problema. Ou caso você descubra o que veio procurar. — H." } ], next: "trail_1" },
 
-  trail_1: { bg: "trail", time: "Dia 1 · Fim de tarde", text: "A trilha até o chalé sobe mais do que eu esperava. Na metade, uma mulher de cabelo cacheado preso no alto, camiseta vermelha e uma corda de escalada no ombro desce correndo e para ao meu lado, nem um pouco ofegante.", next: "trail_2" },
+  trail_1: { bg: "trail", time: "Chegada · Fim de tarde", text: "A trilha até o chalé sobe mais do que eu esperava. Na metade, uma mulher de cabelo cacheado preso no alto, camiseta vermelha e uma corda de escalada no ombro desce correndo e para ao meu lado, nem um pouco ofegante.", next: "trail_2" },
   trail_2: { expr: "feliz", bg: "trail", show: "val", speaker: "val", text: "Novato? Dá pra ver pela mochila. Valentina, mas é Val. Eu cuido das trilhas e da parede de escalada.", next: "trail_3" },
   trail_3: { bg: "trail", show: "val", speaker: "val", text: "Aposta: quem chegar primeiro no chalé 7 escolhe o lugar na fogueira de hoje. Topa?",
     choices: [
@@ -182,7 +182,7 @@ const SCRIPT = {
   cam_5: { bg: "trail", show: "cam", speaker: "cam", text: "Tua chave. O chuveiro demora pra esquentar, então tenha paciência. Bem-vindo ao Pinheiro Alto.",
     actions: [ { msg: "cam", from: "cam", text: "Meu número. Emergência, trilha, ou se se perder entre o chalé e o lago (acontece mais do que você imagina 😅)." } ], next: "lake_1" },
 
-  lake_1: { bg: "lake", time: "Dia 1 · Pôr do sol", text: "Do chalé dá pra ver o lago. No píer, uma mulher de cabelo preto curto e jaqueta mostarda está de pé com a câmera apontada para a água, imóvel.", next: "lake_2" },
+  lake_1: { bg: "lake", time: "Chegada · Pôr do sol", text: "Do chalé dá pra ver o lago. No píer, uma mulher de cabelo preto curto e jaqueta mostarda está de pé com a câmera apontada para a água, imóvel.", next: "lake_2" },
   lake_2: { bg: "lake", show: "luna", expr: "fotografando", text: "Eu me aproximo e as tábuas rangem. Ela não se vira.",
     choices: [
       { text: "Espero quieto até ela terminar o clique.", aff: { luna: 8 }, flag: "waited_luna", next: "lake_3a" },
@@ -195,7 +195,7 @@ const SCRIPT = {
   lake_4: { bg: "lake", show: "luna", speaker: "luna", text: "Eu falo melhor por mensagem, juro. Me passa seu número?",
     actions: [ { msg: "luna", from: "luna", photo: "p_luna_lake", text: "O clique daquela hora. 17h48. Pra você ver que valeu a espera 🙂" } ], next: "lounge_1" },
 
-  lounge_1: { bg: "lounge", time: "Dia 1 · Noite", text: "O lounge é o único lugar com sinal de verdade, então todo mundo acaba ali. No balcão, uma bartender de cabelo castanho ondulado e camisa vinho serve uma dose no ritmo da música.", next: "lounge_2" },
+  lounge_1: { bg: "lounge", time: "Chegada · Noite", text: "O lounge é o único lugar com sinal de verdade, então todo mundo acaba ali. No balcão, uma bartender de cabelo castanho ondulado e camisa vinho serve uma dose no ritmo da música.", next: "lounge_2" },
   lounge_2: { expr: "servindo", bg: "lounge", show: "mar", speaker: "mar", text: "Cara nova! Marina, rainha deste balcão. O primeiro drink é por conta da casa. O que vai ser?",
     choices: [
       { text: "Surpreende. Faz o que você faria pra você.", aff: { mar: 8 }, flag: "trusted_mar", next: "lounge_3a" },
@@ -215,7 +215,7 @@ const SCRIPT = {
   lounge_6: { bg: "lounge", show: null, text: "Ela vai atender outro hóspede e desliza um guardanapo com um número.",
     actions: [ { msg: "mar", from: "mar", photo: "p_mar_drink", text: "Foto oficial do Serra. Você foi o primeiro a provar. Não conta pra ninguém 🤫" } ], next: "phone_1" },
 
-  phone_1: { bg: "cabin", time: "Dia 1 · Noite", text: "De volta ao chalé, o celular pega o wi-fi e começa a vibrar sem parar.", next: "phone_2",
+  phone_1: { bg: "cabin", time: "Chegada · Noite", text: "De volta ao chalé, o celular pega o wi-fi e começa a vibrar sem parar.", next: "phone_2",
     actions: [
       { msg: "val", from: "val", text: "Fogueira no mirante em 1h. Guardei um lugar. Vem ou tá com medo da revanche?" },
       { replies: { char: "val", options: [
@@ -242,7 +242,7 @@ const SCRIPT = {
   phone_none: { bg: "cabin", text: "Fico no chalé ouvindo os grilos. Amanhã tem mais.", next: "end_prologue" },
 
   /* Noites: cada uma vira uma cena especial na Galeria */
-  night_val_1: { bg: "fire", time: "Dia 1 · Noite", show: "val", speaker: "val", actions: [ { flag: "seen_night_val" } ], text: "Achei que ia amarelar. Senta aí, guardei o lugar mais quente.", next: "night_val_2" },
+  night_val_1: { bg: "fire", time: "Chegada · Noite", show: "val", speaker: "val", actions: [ { flag: "seen_night_val" } ], text: "Achei que ia amarelar. Senta aí, guardei o lugar mais quente.", next: "night_val_2" },
   night_val_2: { expr: "concentrada", bg: "fire", show: "val", speaker: "val", text: "(Ela esfrega o joelho direito sem perceber.) Velha lesão. Não conta pra Isabela, senão ela me tira da parede.",
     choices: [
       { text: "\"Seu segredo tá seguro. Mas cuida disso.\"", aff: { val: 8 }, next: "night_val_3" },
@@ -250,7 +250,7 @@ const SCRIPT = {
     ] },
   night_val_3: { cg: "sc_val_fire", bg: "fire", show: "val", text: "A fogueira estala. Val encosta o ombro no meu e fica ali, olhando o fogo, por muito tempo.", endScene: true, next: "end_prologue" },
 
-  night_luna_1: { bg: "dock", time: "Dia 1 · Noite", show: "luna", speaker: "luna", actions: [ { flag: "seen_night_luna" } ], text: "Você veio. E sem celular na mão. Ponto pra você.", next: "night_luna_2" },
+  night_luna_1: { bg: "dock", time: "Chegada · Noite", show: "luna", speaker: "luna", actions: [ { flag: "seen_night_luna" } ], text: "Você veio. E sem celular na mão. Ponto pra você.", next: "night_luna_2" },
   night_luna_2: { expr: "timida", bg: "dock", show: "luna", speaker: "luna", text: "Meu ensaio é sobre pessoas sozinhas em lugares lindos. Só que... eu nunca me fotografo.",
     choices: [
       { text: "\"Talvez o ensaio esteja faltando você.\"", aff: { luna: 8 }, next: "night_luna_3" },
@@ -258,7 +258,7 @@ const SCRIPT = {
     ] },
   night_luna_3: { cg: "sc_luna_dock", bg: "dock", show: "luna", text: "Um meteoro risca o céu. Luna aperta o disparador e, sem dizer nada, vira a câmera para nós dois.", endScene: true, next: "end_prologue" },
 
-  night_mar_1: { bg: "bar", time: "Dia 1 · Meia-noite", show: "mar", speaker: "mar", actions: [ { flag: "seen_night_mar" } ], text: "Três batidas. Pontual. Entra, as cadeiras já tão de pernas pro ar mas o balcão é todo nosso.", next: "night_mar_2" },
+  night_mar_1: { bg: "bar", time: "Chegada · Meia-noite", show: "mar", speaker: "mar", actions: [ { flag: "seen_night_mar" } ], text: "Três batidas. Pontual. Entra, as cadeiras já tão de pernas pro ar mas o balcão é todo nosso.", next: "night_mar_2" },
   night_mar_2: { bg: "bar", show: "mar", speaker: "mar", text: "Esse aqui vai no cardápio do meu bar. Na praia. Um dia. (Ela ri.) Ninguém sabe disso, tá?",
     choices: [
       { text: "\"Eu seria cliente fixo.\"", aff: { mar: 8 }, next: "night_mar_3" },
@@ -266,7 +266,7 @@ const SCRIPT = {
     ] },
   night_mar_3: { cg: "sc_mar_bar", bg: "bar", show: "mar", text: "Ela apoia o queixo na mão e me olha como quem decide se vale a pena contar o resto. Hoje, ainda não.", endScene: true, next: "end_prologue" },
 
-  night_isa_1: { bg: "office", time: "Dia 1 · 22h", show: "isa", speaker: "isa", actions: [ { flag: "seen_night_isa" } ], text: "22h00. Impressionante. Senta. Tem vinho, se quiser. É do estoque pessoal.", next: "night_isa_2" },
+  night_isa_1: { bg: "office", time: "Chegada · 22h", show: "isa", speaker: "isa", actions: [ { flag: "seen_night_isa" } ], text: "22h00. Impressionante. Senta. Tem vinho, se quiser. É do estoque pessoal.", next: "night_isa_2" },
   night_isa_2: { expr: "seria", bg: "office", show: "isa", speaker: "isa", text: "(Entre as páginas do cronograma, uma carta do banco escorrega para a mesa.) ...Isso não é da sua conta.",
     choices: [
       { text: "Devolvo a carta sem ler e volto ao cronograma.", aff: { isa: 8 }, next: "night_isa_3" },
@@ -282,5 +282,5 @@ const SCRIPT = {
   x_placeholder_cam: { cg: "x_cam", bg: "trail", show: "cam", text: "[CENA +18 — Camila] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
   x_placeholder_isa: { cg: "x_isa", bg: "office", show: "isa",  text: "[CENA +18 — Isabela] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
 
-  end_prologue: { bg: "black", time: "Fim do prólogo", text: "Fim do prólogo. Sua noite foi salva na Galeria. Confira a afinidade em Contatos e salve o jogo em Configurações.", choices: [ { text: "Voltar ao início", next: "__title" } ] }
+  end_prologue: { bg: "black", time: "Fim da chegada", text: "Fim da chegada. Sua noite foi salva na Galeria. Dica: salve o jogo em Configurações antes de seguir.", choices: [ { text: "Continuar para o Dia 1", next: "d1_wake" }, { text: "Voltar ao início", next: "__title" } ] }
 };
