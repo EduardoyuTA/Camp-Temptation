@@ -47,7 +47,7 @@ Cerca de 1080×1080.
 - `assets/photos/p_isa_map.jpg`: Mapa do retiro (Isabela) ✅
 - `assets/photos/p_luna_iara.jpg`: Lago, 6h12 (o que é aquilo?) (Luna) ✅
 - `assets/photos/p_luna_portrait.jpg`: Autorretrato que você tirou (Luna) ✅
-- `assets/photos/p_isa_register.jpg`: Registro de hóspedes, 1987 (Isabela)
+- `assets/photos/p_isa_register.jpg`: Registro de hóspedes, 1987 (Isabela) ✅
 - `assets/photos/p_mar_cap.jpg`: O gorro vermelho (Marina) ✅
 - `assets/photos/p_val_burn.jpg`: Marca queimada na rocha (Val) ✅
 - `assets/photos/p_cam_tracks.jpg`: Pegadas na clareira (Camila) ✅
