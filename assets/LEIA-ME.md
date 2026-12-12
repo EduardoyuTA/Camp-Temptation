@@ -44,7 +44,7 @@ Cerca de 1080×1080.
 - `assets/photos/p_val_peak.jpg`: Vista do Pico do Corvo (Val) ✅
 - `assets/photos/p_luna_lake.jpg`: O lago às 17h48 (Luna) ✅
 - `assets/photos/p_mar_drink.jpg`: Drink da casa: 'Serra' (Marina) ✅
-- `assets/photos/p_isa_map.jpg`: Mapa do retiro (Isabela)
+- `assets/photos/p_isa_map.jpg`: Mapa do retiro (Isabela) ✅
 - `assets/photos/p_luna_iara.jpg`: Lago, 6h12 (o que é aquilo?) (Luna) ✅
 - `assets/photos/p_luna_portrait.jpg`: Autorretrato que você tirou (Luna) ✅
 - `assets/photos/p_isa_register.jpg`: Registro de hóspedes, 1987 (Isabela)
