@@ -20,11 +20,34 @@ Ao longo da semana há trilhas, fogueiras, um festival no último dia e um boato
 |---|---|---|---|---|
 | **Idade** | 26 | 29 | 23 | 31 |
 | **Papel** | Instrutora de escalada e trilhas | Coordenadora do retiro | Mestranda em fotografia, convidada | Bartender do lounge |
-| **Personalidade** | Competitiva, direta, ri alto, odeia ficar parada | Perfeccionista, controlada, ironia seca | Introvertida, observadora, fala melhor por mensagem | Descontraída, provocadora, ótima ouvinte |
+| **Visual** | Cabelo cacheado escuro preso no alto, sardas, camiseta vermelha, cadeirinha e corda de escalada | Coque trançado ruivo-escuro, colete verde-oliva, camisa clara, prancheta e molho de chaves | Cabelo preto curto, sardas, jaqueta mostarda, regata verde, câmera profissional | Cabelo castanho ondulado, camisa vinho, avental de bar, brincos dourados |
+| **Personalidade** | Competitiva, direta, ri alto, odeia ficar parada | Perfeccionista, controlada, ironia seca | Observadora, fala melhor por mensagem, solta quando está atrás da câmera | Descontraída, provocadora, ótima ouvinte |
 | **Gosta de** | Desafios, honestidade, café forte | Planilhas, vinho tinto, silêncio | Luz do fim da tarde, filmes antigos | Música ao vivo, gente sem filtro |
 | **Não gosta de** | Quem desiste fácil | Improviso, atrasos | Ser fotografada | Gente que se leva a sério demais |
 | **Arco** | Uma lesão antiga ameaça a carreira; ela precisa aceitar ajuda | Tenta salvar o resort da família; aprende a dividir o peso | Faz um ensaio final para o mestrado; aprende a se mostrar | Planeja ir embora para abrir o próprio bar; decide o que quer ficar |
 | **Cor da UI** | Laranja | Vinho | Lilás | Turquesa |
+
+### Helena Vasconcelos (personagem secundária com rota)
+
+- **Idade:** 54
+- **Papel:** diretora e dona do Retiro Pinheiro Alto, chefe da Isabela
+- **Personalidade:** elegante, segura de si, charmosa e enigmática. Usa ironia leve e controla tudo sem levantar a voz.
+- **Gosta de:** gente com iniciativa, jazz, café coado
+- **Não gosta de:** fofoca sobre o futuro do retiro
+- **Arco:** fundou o retiro há vinte anos. É ela quem recebe as cartas do banco, e precisa decidir se vende o lugar ou arrisca tudo no festival do último dia.
+- **Cor da UI:** dourado
+- **Arte:** `assets/chars/hel/` (neutro, sorriso, oculos, avatar)
+
+### Camila Torres (personagem secundária com rota)
+
+- **Idade:** 38
+- **Papel:** instrutora-chefe de atividades ao ar livre, chefe da Val
+- **Personalidade:** prática, sorridente e mandona no rádio. Protege todo mundo e sempre tem um plano B.
+- **Gosta de:** orientação com bússola, nascer do sol, gente preparada
+- **Não gosta de:** hóspede que sai da trilha sem avisar
+- **Arco:** ex-guia de expedições na Patagônia que parou depois de um acidente com o grupo. No retiro, precisa voltar a confiar em alguém além dela mesma.
+- **Cor da UI:** verde-oliva
+- **Arte:** `assets/chars/cam/` (neutro, sorriso, oculos, avatar)
 
 ### Afinidade
 

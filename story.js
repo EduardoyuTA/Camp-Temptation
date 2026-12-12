@@ -8,13 +8,13 @@ const CHARACTERS = {
   val: {
     name: "Val", full: "Valentina Rocha", age: 26, color: "#ff8a3d", initial: "V",
     role: "Instrutora de escalada e trilhas",
-    bio: "Competitiva e direta. Conhece cada pedra da serra e não aceita um 'não consigo' sem tentar antes.",
+    bio: "Competitiva e direta. Trabalha na equipe da Camila, conhece cada pedra da serra e não aceita um 'não consigo' sem tentar antes.",
     likes: "Desafios, honestidade, café forte", dislikes: "Quem desiste fácil"
   },
   isa: {
     name: "Isabela", full: "Isabela Moreau", age: 29, color: "#b0305a", initial: "I",
     role: "Coordenadora do retiro",
-    bio: "Perfeccionista e controlada, com uma ironia seca. Carrega o resort da família nas costas e não conta para ninguém.",
+    bio: "Perfeccionista e controlada, com uma ironia seca. Braço direito da diretora Helena, carrega o resort nas costas e não conta para ninguém.",
     likes: "Planilhas, vinho tinto, silêncio", dislikes: "Improviso e atrasos"
   },
   luna: {
@@ -22,6 +22,18 @@ const CHARACTERS = {
     role: "Mestranda em fotografia",
     bio: "Observadora e tímida ao vivo, mas solta e engraçada por mensagem. Veio fazer o ensaio final do mestrado.",
     likes: "Luz do fim da tarde, filmes antigos", dislikes: "Ser fotografada"
+  },
+  hel: {
+    name: "Helena", full: "Helena Vasconcelos", age: 54, color: "#c9a227", initial: "H",
+    role: "Diretora e dona do retiro",
+    bio: "Fundou o Pinheiro Alto há vinte anos. Elegante, segura de si e charmosa, sabe tudo o que acontece no retiro, mas ninguém sabe o que ela está pensando.",
+    likes: "Gente com iniciativa, jazz, café coado", dislikes: "Fofoca sobre o futuro do retiro"
+  },
+  cam: {
+    name: "Camila", full: "Camila Torres", age: 38, color: "#6b8e23", initial: "C",
+    role: "Instrutora-chefe de atividades ao ar livre",
+    bio: "Ex-guia de expedições na Patagônia, hoje comanda a equipe de instrutores do retiro, Val incluída. Prática, sorridente e mandona no rádio. Sempre tem uma chave, um mapa ou um plano B no bolso.",
+    likes: "Orientação com bússola, nascer do sol, gente preparada", dislikes: "Hóspede que sai da trilha sem avisar"
   },
   mar: {
     name: "Marina", full: "Marina Duarte", age: 31, color: "#2ec4b6", initial: "M",
@@ -88,6 +100,8 @@ const SCENES = [
   { id: "x_val",  char: "val",  title: "Cena +18 — Val",      adult: true, req: { flag: "seen_night_val",  aff: 85 }, start: "x_placeholder_val" },
   { id: "x_luna", char: "luna", title: "Cena +18 — Luna",     adult: true, req: { flag: "seen_night_luna", aff: 85 }, start: "x_placeholder_luna" },
   { id: "x_mar",  char: "mar",  title: "Cena +18 — Marina",   adult: true, req: { flag: "seen_night_mar",  aff: 85 }, start: "x_placeholder_mar" },
+  { id: "x_hel",  char: "hel",  title: "Cena +18 — Helena",   adult: true, req: { flag: "intrigued_hel",  aff: 85 }, start: "x_placeholder_hel" },
+  { id: "x_cam",  char: "cam",  title: "Cena +18 — Camila",   adult: true, req: { flag: "joined_cam",     aff: 85 }, start: "x_placeholder_cam" },
   { id: "x_isa",  char: "isa",  title: "Cena +18 — Isabela",  adult: true, req: { flag: "seen_night_isa",  aff: 85 }, start: "x_placeholder_isa" }
 ];
 
@@ -114,7 +128,7 @@ const SCRIPT = {
   start_2: { bg: "road", text: "Sete dias sem prazo, sem chefe e, segundo o folheto, sem sinal de celular fora do lounge. Eu ainda não sei se isso é um presente ou uma armadilha.", next: "start_name" },
   start_name: { bg: "road", text: "O motorista olha pelo retrovisor: \"Nome pra lista de chegada?\"", input: "name", next: "lobby_1" },
 
-  lobby_1: { bg: "lobby", time: "Dia 1 · Tarde", text: "A recepção cheira a madeira e café. Atrás do balcão, uma mulher de blazer vinho digita num tablet sem olhar para cima.", next: "lobby_2" },
+  lobby_1: { bg: "lobby", time: "Dia 1 · Tarde", text: "A recepção cheira a madeira e café. Atrás do balcão, uma mulher de colete verde-oliva e coque trançado digita num tablet sem olhar para cima.", next: "lobby_2" },
   lobby_2: { bg: "lobby", show: "isa", speaker: "isa", text: "{name}? Você é o último da lista. A van estava prevista para as 15h. São 15h40.", next: "lobby_3" },
   lobby_3: { bg: "lobby", show: "isa", speaker: "isa", text: "Isabela Moreau, coordenadora. Chalé 7, wi-fi \"PinheiroAlto\", senha no verso do mapa. Alguma pergunta?",
     choices: [
@@ -126,9 +140,22 @@ const SCRIPT = {
   lobby_4b: { bg: "lobby", show: "isa", speaker: "isa", text: "Então você é a primeira pessoa a fazer isso. Bem-vindo, {name}.", next: "lobby_5" },
   lobby_4c: { expr: "seria", bg: "lobby", show: "isa", speaker: "isa", text: "Vocês estão de férias. Eu estou trabalhando. Chalé 7.", next: "lobby_5" },
   lobby_5: { bg: "lobby", show: "isa", text: "Ela me entrega uma chave e um mapa dobrado. No verso, além da senha, um número de celular escrito à mão.",
-    actions: [ { photo: "p_isa_map", from: "isa", msg: "isa", text: "Mapa do retiro. Se perder, não me peça outro." } ], next: "trail_1" },
+    actions: [ { photo: "p_isa_map", from: "isa", msg: "isa", text: "Mapa do retiro. Se perder, não me peça outro." } ], next: "hel_1" },
+  hel_1: { bg: "lobby", text: "Antes que eu pegue a mochila, a porta do escritório atrás do balcão se abre. Uma mulher de cabelo grisalho preso, blazer marrom e óculos dourados sai com uma prancheta na mão.", next: "hel_2" },
+  hel_2: { bg: "lobby", show: "hel", speaker: "hel", text: "Então esse é o famoso atrasado da van das três. Helena Vasconcelos. Eu dirijo este lugar há vinte anos, então qualquer reclamação chega primeiro em mim.", next: "hel_3" },
+  hel_3: { bg: "lobby", show: "hel", expr: "oculos", speaker: "hel", text: "(Ela ajusta os óculos e me olha de cima a baixo.) Me diga, {name}: o que veio procurar aqui na serra?",
+    choices: [
+      { text: "\"Descanso. E talvez um pouco de aventura.\"", aff: { hel: 6 }, next: "hel_4a" },
+      { text: "\"Ainda não sei. Achei que a senhora soubesse me dizer.\"", aff: { hel: 8 }, flag: "intrigued_hel", next: "hel_4b" },
+      { text: "\"Só wi-fi, sinceramente.\"", aff: { hel: -3 }, next: "hel_4c" }
+    ] },
+  hel_4a: { bg: "lobby", show: "hel", expr: "sorriso", speaker: "hel", text: "Resposta honesta. Aqui tem as duas coisas, se você souber onde procurar.", next: "hel_5" },
+  hel_4b: { bg: "lobby", show: "hel", expr: "sorriso", speaker: "hel", text: "\"Senhora\" me envelhece dez anos. Helena. (Ela sorri devagar.) E sim, eu sei. Mas vou deixar você descobrir.", next: "hel_5" },
+  hel_4c: { bg: "lobby", show: "hel", speaker: "hel", text: "Então você vai passar muito tempo no lounge. Que desperdício.", next: "hel_5" },
+  hel_5: { bg: "lobby", show: "hel", speaker: "hel", text: "Isabela, coloca o rapaz na trilha antes que escureça. (Para mim:) A gente se vê por aí.",
+    actions: [ { msg: "hel", from: "hel", text: "Meu número, caso o chalé 7 dê problema. Ou caso você descubra o que veio procurar. — H." } ], next: "trail_1" },
 
-  trail_1: { bg: "trail", time: "Dia 1 · Fim de tarde", text: "A trilha até o chalé sobe mais do que eu esperava. Na metade, uma mulher de regata laranja desce correndo e para ao meu lado, nem um pouco ofegante.", next: "trail_2" },
+  trail_1: { bg: "trail", time: "Dia 1 · Fim de tarde", text: "A trilha até o chalé sobe mais do que eu esperava. Na metade, uma mulher de cabelo cacheado preso no alto, camiseta vermelha e uma corda de escalada no ombro desce correndo e para ao meu lado, nem um pouco ofegante.", next: "trail_2" },
   trail_2: { expr: "feliz", bg: "trail", show: "val", speaker: "val", text: "Novato? Dá pra ver pela mochila. Valentina, mas é Val. Eu cuido das trilhas e da parede de escalada.", next: "trail_3" },
   trail_3: { bg: "trail", show: "val", speaker: "val", text: "Aposta: quem chegar primeiro no chalé 7 escolhe o lugar na fogueira de hoje. Topa?",
     choices: [
@@ -140,10 +167,23 @@ const SCRIPT = {
   trail_4b: { expr: "feliz", bg: "trail", show: "val", speaker: "val", text: "Gostei! (Eu perco por pouco e chego sem ar. Ela ri e me dá um tapinha no ombro.) Amanhã você ganha.", next: "trail_5" },
   trail_4c: { bg: "trail", show: "val", speaker: "val", text: "Justo. Mas a serra não espera, viu? Até a fogueira.", next: "trail_5" },
   trail_5: { bg: "trail", show: null, text: "Ela some trilha acima. Alguns minutos depois, o celular vibra com sinal fraco.",
-    actions: [ { msg: "val", from: "val", photo: "p_val_peak", text: "Vista lá do pico. Um dia te levo. Se aguentar 😏" } ], next: "lake_1" },
+    actions: [ { msg: "val", from: "val", photo: "p_val_peak", text: "Vista lá do pico. Um dia te levo. Se aguentar 😏" } ], next: "cam_1" },
+  cam_1: { bg: "trail", text: "Na porta do chalé 7, uma mulher de uniforme verde-oliva está conferindo um molho de chaves preso no cinto. Um rádio chia na mão dela.", next: "cam_2" },
+  cam_2: { bg: "trail", show: "cam", speaker: "cam", text: "Você deve ser o {name}. Camila Torres, instrutora-chefe. A Val acabou de me avisar pelo rádio que você chegou. (Ela sorri.) Também disse que você corre mal.", next: "cam_3" },
+  cam_3: { bg: "trail", show: "cam", expr: "oculos", speaker: "cam", text: "Regra número um da serra: ninguém sai da trilha sem avisar alguém. Amanhã tem orientação com bússola às sete. Posso contar com você?",
+    choices: [
+      { text: "\"Às sete em ponto. Pode me colocar na sua equipe.\"", aff: { cam: 8 }, flag: "joined_cam", next: "cam_4a" },
+      { text: "\"Sete da manhã? Nas férias? Vou pensar.\"", aff: { cam: 1 }, next: "cam_4b" },
+      { text: "\"Eu me viro bem sozinho, não precisa.\"", aff: { cam: -4 }, next: "cam_4c" }
+    ] },
+  cam_4a: { bg: "trail", show: "cam", expr: "sorriso", speaker: "cam", text: "Assim que eu gosto. Traz água e um casaco. E não conta pra Val que eu te dei vantagem.", next: "cam_5" },
+  cam_4b: { bg: "trail", show: "cam", expr: "sorriso", speaker: "cam", text: "Pensa rápido. A serra é linda às sete. Depois disso, é só calor e mosquito.", next: "cam_5" },
+  cam_4c: { bg: "trail", show: "cam", speaker: "cam", text: "Todo mundo diz isso até a primeira neblina. Meu rádio fica ligado a noite toda, caso você mude de ideia.", next: "cam_5" },
+  cam_5: { bg: "trail", show: "cam", speaker: "cam", text: "Tua chave. O chuveiro demora pra esquentar, então tenha paciência. Bem-vindo ao Pinheiro Alto.",
+    actions: [ { msg: "cam", from: "cam", text: "Meu número. Emergência, trilha, ou se se perder entre o chalé e o lago (acontece mais do que você imagina 😅)." } ], next: "lake_1" },
 
-  lake_1: { bg: "lake", time: "Dia 1 · Pôr do sol", text: "Do chalé dá pra ver o lago. No píer, uma garota de casaco lilás está agachada atrás de uma câmera antiga, imóvel.", next: "lake_2" },
-  lake_2: { bg: "lake", text: "Eu me aproximo e as tábuas rangem. Ela não se vira.",
+  lake_1: { bg: "lake", time: "Dia 1 · Pôr do sol", text: "Do chalé dá pra ver o lago. No píer, uma mulher de cabelo preto curto e jaqueta mostarda está de pé com a câmera apontada para a água, imóvel.", next: "lake_2" },
+  lake_2: { bg: "lake", show: "luna", expr: "fotografando", text: "Eu me aproximo e as tábuas rangem. Ela não se vira.",
     choices: [
       { text: "Espero quieto até ela terminar o clique.", aff: { luna: 8 }, flag: "waited_luna", next: "lake_3a" },
       { text: "\"Que luz bonita, né?\"", aff: { luna: 2 }, next: "lake_3b" },
@@ -151,12 +191,12 @@ const SCRIPT = {
     ] },
   lake_3a: { expr: "timida", bg: "lake", show: "luna", speaker: "luna", text: "...Obrigada. Quase ninguém espera. Luna. Tô fazendo o ensaio final do mestrado aqui.", next: "lake_4" },
   lake_3b: { bg: "lake", show: "luna", speaker: "luna", text: "Era. Agora mudou. (Ela sorri sem graça.) Desculpa, sou Luna. Fotografia.", next: "lake_4" },
-  lake_3c: { expr: "brava", bg: "lake", show: "luna", speaker: "luna", text: "Ei. Apaga isso, por favor. Eu não gosto de estar do outro lado da lente.", next: "lake_4" },
+  lake_3c: { expr: "timida", bg: "lake", show: "luna", speaker: "luna", text: "Ei. Apaga isso, por favor. Eu não gosto de estar do outro lado da lente.", next: "lake_4" },
   lake_4: { bg: "lake", show: "luna", speaker: "luna", text: "Eu falo melhor por mensagem, juro. Me passa seu número?",
     actions: [ { msg: "luna", from: "luna", photo: "p_luna_lake", text: "O clique daquela hora. 17h48. Pra você ver que valeu a espera 🙂" } ], next: "lounge_1" },
 
-  lounge_1: { bg: "lounge", time: "Dia 1 · Noite", text: "O lounge é o único lugar com sinal de verdade, então todo mundo acaba ali. No balcão, uma bartender de tranças sacode uma coqueteleira no ritmo da música.", next: "lounge_2" },
-  lounge_2: { bg: "lounge", show: "mar", speaker: "mar", text: "Cara nova! Marina, rainha deste balcão. O primeiro drink é por conta da casa. O que vai ser?",
+  lounge_1: { bg: "lounge", time: "Dia 1 · Noite", text: "O lounge é o único lugar com sinal de verdade, então todo mundo acaba ali. No balcão, uma bartender de cabelo castanho ondulado e camisa vinho serve uma dose no ritmo da música.", next: "lounge_2" },
+  lounge_2: { expr: "servindo", bg: "lounge", show: "mar", speaker: "mar", text: "Cara nova! Marina, rainha deste balcão. O primeiro drink é por conta da casa. O que vai ser?",
     choices: [
       { text: "Surpreende. Faz o que você faria pra você.", aff: { mar: 8 }, flag: "trusted_mar", next: "lounge_3a" },
       { text: "Uma água com gás. Dia longo.", aff: { mar: 2 }, next: "lounge_3b" },
@@ -164,7 +204,7 @@ const SCRIPT = {
     ] },
   lounge_3a: { expr: "feliz", bg: "lounge", show: "mar", speaker: "mar", text: "Ah, gostei de você. Cachaça de jambu, limão-cravo e mel de pinheiro. Chamo de \"Serra\". Ainda não tá no cardápio.", next: "lounge_4" },
   lounge_3b: { bg: "lounge", show: "mar", speaker: "mar", text: "Responsável. Raro por aqui. Vou colocar uma rodela de laranja só pra não ficar triste.", next: "lounge_4" },
-  lounge_3c: { bg: "lounge", show: "mar", speaker: "mar", text: "Corajoso. Ou só cansado mesmo. Vai devagar, a noite é longa.", next: "lounge_4" },
+  lounge_3c: { expr: "servindo", bg: "lounge", show: "mar", speaker: "mar", text: "Corajoso. Ou só cansado mesmo. Vai devagar, a noite é longa.", next: "lounge_4" },
   lounge_4: { bg: "lounge", show: "mar", speaker: "mar", text: "Dica de quem tá aqui há três temporadas: a Isabela finge que não, mas tá preocupada com alguma coisa. E a Val sempre cumpre aposta.",
     choices: [
       { text: "\"E você? Tá preocupada com o quê?\"", aff: { mar: 6 }, next: "lounge_5a" },
@@ -203,7 +243,7 @@ const SCRIPT = {
 
   /* Noites: cada uma vira uma cena especial na Galeria */
   night_val_1: { bg: "fire", time: "Dia 1 · Noite", show: "val", speaker: "val", actions: [ { flag: "seen_night_val" } ], text: "Achei que ia amarelar. Senta aí, guardei o lugar mais quente.", next: "night_val_2" },
-  night_val_2: { bg: "fire", show: "val", speaker: "val", text: "(Ela esfrega o joelho direito sem perceber.) Velha lesão. Não conta pra Isabela, senão ela me tira da parede.",
+  night_val_2: { expr: "concentrada", bg: "fire", show: "val", speaker: "val", text: "(Ela esfrega o joelho direito sem perceber.) Velha lesão. Não conta pra Isabela, senão ela me tira da parede.",
     choices: [
       { text: "\"Seu segredo tá seguro. Mas cuida disso.\"", aff: { val: 8 }, next: "night_val_3" },
       { text: "\"Talvez ela tenha razão.\"", aff: { val: -2 }, next: "night_val_3" }
@@ -238,6 +278,8 @@ const SCRIPT = {
   x_placeholder_val: { cg: "x_val", bg: "fire",   show: "val",  text: "[CENA +18 — Val] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
   x_placeholder_luna: { cg: "x_luna", bg: "dock",   show: "luna", text: "[CENA +18 — Luna] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
   x_placeholder_mar: { cg: "x_mar", bg: "bar",    show: "mar",  text: "[CENA +18 — Marina] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
+  x_placeholder_hel: { cg: "x_hel", bg: "office", show: "hel", text: "[CENA +18 — Helena] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
+  x_placeholder_cam: { cg: "x_cam", bg: "trail", show: "cam", text: "[CENA +18 — Camila] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
   x_placeholder_isa: { cg: "x_isa", bg: "office", show: "isa",  text: "[CENA +18 — Isabela] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
 
   end_prologue: { bg: "black", time: "Fim do prólogo", text: "Fim do prólogo. Sua noite foi salva na Galeria. Confira a afinidade em Contatos e salve o jogo em Configurações.", choices: [ { text: "Voltar ao início", next: "__title" } ] }
