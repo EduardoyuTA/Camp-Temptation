@@ -208,15 +208,15 @@ Object.assign(SCRIPT, {
       { text: "\"Do que tem além da cerca norte, talvez.\"", aff: { val: 4 }, flag: "val_north", next: "d1n_val_3" },
       { text: "\"Agora, de você subir aquela parede de novo.\"", aff: { val: 6 }, next: "d1n_val_3" }
     ] },
-  d1n_val_3: { cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val demora para soltar meu ombro. \"Amanhã a revanche, hein\", diz. E não entra até eu sumir na curva.", endScene: true, next: "d1_end" },
+  d1n_val_3: { cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.", endScene: true, next: "d1_end" },
 
-  d1n_luna_1: { bg: "cabin", time: "Dia 1 · 22h00", show: "luna", actions: [ { flag: "seen_d1_luna" } ], expr: "timida", speaker: "luna", text: "Posso ficar aqui um pouco? Meu chalé fica de frente pro lago e eu... não quero olhar pra água hoje.", next: "d1n_luna_2" },
-  d1n_luna_2: { bg: "cabin", show: "luna", speaker: "luna", text: "(Ela passa as fotos no visor, uma por uma.) Em todas que eu tirei hoje ela tá mais perto. Na primeira, no meio do lago. Na última, na margem.",
+  d1n_luna_1: { bg: "cabin", time: "Dia 1 · 22h00", show: "luna", actions: [ { flag: "seen_d1_luna" } ], expr: "timida", speaker: "luna", text: "Eu montei um laboratório de revelação no meu chalé. Preciso revelar o filme de hoje, e não quero fazer isso sozinha. Vem comigo?", next: "d1n_luna_2" },
+  d1n_luna_2: { bg: "cabin", show: "luna", speaker: "luna", text: "(Sob a luz vermelha, as fotos vão aparecendo no banho de revelação.) Em todas que eu tirei hoje ela tá mais perto. Na primeira, no meio do lago. Na última, na margem.",
     choices: [
-      { text: "Desligo a câmera dela com cuidado. \"Chega por hoje.\"", aff: { luna: 6 }, next: "d1n_luna_3" },
+      { text: "Seguro a mão dela. \"A gente olha o resto amanhã.\"", aff: { luna: 6 }, next: "d1n_luna_3" },
       { text: "\"Me mostra. Quero ver tudo.\"", aff: { luna: 3 }, flag: "luna_evidence", next: "d1n_luna_3" }
     ] },
-  d1n_luna_3: { cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "Luna adormece encostada no meu ombro, ainda de jaqueta. Lá fora, muito longe, alguém cantarola uma música sem palavras.", endScene: true, next: "d1_end" },
+  d1n_luna_3: { cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "A última foto surge devagar no banho: a figueira do casarão, à noite, e um casal se beijando embaixo dela. Somos nós dois. Luna levanta o papel molhado, de boca aberta. \"{name}... eu nunca tirei essa foto.\"", endScene: true, next: "d1_end" },
 
   d1n_isa_1: { bg: "office", time: "Dia 1 · 22h00", show: "isa", actions: [ { flag: "seen_d1_isa" } ], expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.", next: "d1n_isa_2" },
   d1n_isa_2: { bg: "office", show: "isa", speaker: "isa", text: "(Ela solta o coque e esfrega os olhos.) Amanhã eu vou atrás do que sobrou do chalé 13. Com ou sem regra da cerca norte.",
@@ -224,7 +224,7 @@ Object.assign(SCRIPT, {
       { text: "\"Então eu vou com você.\"", aff: { isa: 8 }, flag: "isa_pact", next: "d1n_isa_3" },
       { text: "\"Fala com a Helena primeiro.\"", aff: { isa: 2, hel: 2 }, next: "d1n_isa_3" }
     ] },
-  d1n_isa_3: { cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela serve duas taças e brinda \"à Adèle\". Ficamos ali, ouvindo a neblina bater na janela.", endScene: true, next: "d1_end" },
+  d1n_isa_3: { cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.", endScene: true, next: "d1_end" },
 
   d1n_mar_1: { bg: "bar", time: "Dia 1 · 22h00", show: "mar", actions: [ { flag: "seen_d1_mar" } ], expr: "servindo", speaker: "mar", text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve duas doses.) A do Saci continua lá, viu? Intacta.", next: "d1n_mar_2" },
   d1n_mar_2: { bg: "bar", show: "mar", speaker: "mar", text: "Sabe o que me assusta de verdade? Não é fantasma. É ficar mais uma temporada aqui e nunca abrir meu bar. (Ela gira o copo.) Isso sim é assombração.",
@@ -232,15 +232,15 @@ Object.assign(SCRIPT, {
       { text: "\"Então esse é o último verão. Eu cobro.\"", aff: { mar: 6 }, flag: "mar_promise", next: "d1n_mar_3" },
       { text: "\"E se o bar fosse aqui?\"", aff: { mar: 3 }, next: "d1n_mar_3" }
     ] },
-  d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina ri, apoia o queixo na mão e me olha por cima do copo por um tempo longo demais. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.", endScene: true, next: "d1_end" },
+  d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.", endScene: true, next: "d1_end" },
 
-  d1n_hel_1: { bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro lago inteiro. E com conhaque.", next: "d1n_hel_2" },
+  d1n_hel_1: { bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.", next: "d1n_hel_2" },
   d1n_hel_2: { bg: "office", show: "hel", expr: "oculos", speaker: "hel", text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a Adèle entrar no lago.",
     choices: [
       { text: "\"Por que você nunca contou isso pra Isabela?\"", aff: { hel: 4 }, flag: "hel_truth", next: "d1n_hel_3" },
       { text: "Fico em silêncio e deixo ela continuar.", aff: { hel: 7 }, next: "d1n_hel_3" }
     ] },
-  d1n_hel_3: { cg: "sc_d1_hel", bg: "office", show: "hel", expr: "sorriso", text: "\"Algumas histórias a gente conta na fogueira para não ter que contar de verdade\", diz Helena. Ela serve mais uma dose e, quando nossas mãos se tocam no copo, não tem pressa nenhuma de afastar a dela.", endScene: true, next: "d1_end" },
+  d1n_hel_3: { cg: "sc_d1_hel", bg: "office", show: "hel", expr: "sorriso", text: "\"Algumas histórias a gente conta na fogueira para não ter que contar de verdade\", diz Helena. Ela gira o vinho na taça, encosta na balaustrada ao meu lado e, quando nossos braços se tocam, não tem pressa nenhuma de se afastar.", endScene: true, next: "d1_end" },
 
   d1n_cam_1: { bg: "forest_mist", time: "Dia 1 · 22h00", show: "cam", actions: [ { flag: "seen_d1_cam" } ], speaker: "cam", text: "Regra é regra: ninguém anda sozinho. Nem eu. Então você vem na ronda comigo. Lanterna na mão.", next: "d1n_cam_2" },
   d1n_cam_2: { bg: "forest_mist", show: "cam", expr: "oculos", speaker: "cam", text: "Na Patagônia, eu perdi um cliente na neblina. Ele seguiu uma luz achando que era o acampamento. Achamos ele três dias depois, vivo, jurando que uma mulher tinha chamado o nome dele.",

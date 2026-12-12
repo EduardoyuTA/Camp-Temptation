@@ -54,19 +54,19 @@ Cerca de 1080×1080.
 
 ## Ilustrações de cena (CG): `assets/cg/<id>.jpg`
 1920×1080. Aparecem em tela cheia no fim de cada cena especial e servem de miniatura na Galeria.
-- `assets/cg/sc_val_fire.jpg`: Fogueira no mirante
-- `assets/cg/sc_luna_dock.jpg`: Estrelas no píer
-- `assets/cg/sc_mar_bar.jpg`: Depois do expediente
-- `assets/cg/sc_isa_office.jpg`: Vinho no escritório
+- `assets/cg/sc_val_fire.jpg`: Fogueira no mirante ✅
+- `assets/cg/sc_luna_dock.jpg`: Estrelas no píer ✅
+- `assets/cg/sc_mar_bar.jpg`: Depois do expediente ✅
+- `assets/cg/sc_isa_office.jpg`: Vinho no escritório ✅
 - `assets/cg/x_val.jpg`: Cena +18 — Val
 - `assets/cg/x_luna.jpg`: Cena +18 — Luna
 - `assets/cg/x_mar.jpg`: Cena +18 — Marina
 - `assets/cg/x_hel.jpg`: Cena +18 — Helena
 - `assets/cg/x_cam.jpg`: Cena +18 — Camila
 - `assets/cg/x_isa.jpg`: Cena +18 — Isabela
-- `assets/cg/sc_d1_val.jpg`: Dia 1 · Joelho e estrelas
-- `assets/cg/sc_d1_luna.jpg`: Dia 1 · Revelação no escuro
-- `assets/cg/sc_d1_isa.jpg`: Dia 1 · O nome no registro
-- `assets/cg/sc_d1_mar.jpg`: Dia 1 · Uma dose para o Saci
-- `assets/cg/sc_d1_hel.jpg`: Dia 1 · A varanda da diretora
-- `assets/cg/sc_d1_cam.jpg`: Dia 1 · Ronda noturna
+- `assets/cg/sc_d1_val.jpg`: Dia 1 · Joelho e estrelas ✅
+- `assets/cg/sc_d1_luna.jpg`: Dia 1 · Revelação no escuro ✅
+- `assets/cg/sc_d1_isa.jpg`: Dia 1 · O nome no registro ✅
+- `assets/cg/sc_d1_mar.jpg`: Dia 1 · Uma dose para o Saci ✅
+- `assets/cg/sc_d1_hel.jpg`: Dia 1 · A varanda da diretora ✅
+- `assets/cg/sc_d1_cam.jpg`: Dia 1 · Ronda noturna ✅
