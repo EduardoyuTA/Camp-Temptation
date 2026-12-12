@@ -6,17 +6,17 @@ Os nomes diferenciam maiúsculas e minúsculas e não levam acento. Para usar ou
 
 ## Cenários: `assets/bg/<nome>.jpg`
 1920×1080 (16:9).
-- `assets/bg/road.jpg`: estrada de terra ao entardecer, vista da van, com a placa do retiro
-- `assets/bg/lobby.jpg`: recepção de madeira com balcão
-- `assets/bg/trail.jpg`: trilha na mata ao fim da tarde
-- `assets/bg/lake.jpg`: lago com píer ao pôr do sol
-- `assets/bg/lounge.jpg`: lounge/bar cheio à noite
-- `assets/bg/cabin.jpg`: interior do chalé 7 à noite
-- `assets/bg/fire.jpg`: fogueira pequena no mirante
-- `assets/bg/dock.jpg`: píer à noite com céu estrelado
-- `assets/bg/office.jpg`: escritório da administração à noite, luz de vela
-- `assets/bg/bar.jpg`: bar vazio depois de fechar, cadeiras viradas
-- `assets/bg/cabin_day.jpg`: interior do chalé 7 de manhã, luz pela janela (ainda falta)
+- `assets/bg/road.jpg`: estrada de terra ao entardecer, vista da van, com a placa do retiro ✅
+- `assets/bg/lobby.jpg`: recepção de madeira com balcão ✅
+- `assets/bg/trail.jpg`: trilha na mata ao fim da tarde ✅
+- `assets/bg/lake.jpg`: lago com píer ao pôr do sol ✅
+- `assets/bg/lounge.jpg`: lounge/bar cheio à noite ✅
+- `assets/bg/cabin.jpg`: interior do chalé 7 à noite ✅
+- `assets/bg/fire.jpg`: fogueira pequena no mirante ✅
+- `assets/bg/dock.jpg`: píer à noite com céu estrelado ✅
+- `assets/bg/office.jpg`: escritório da administração à noite, luz de vela ✅
+- `assets/bg/bar.jpg`: bar vazio depois de fechar, cadeiras viradas ✅
+- `assets/bg/cabin_day.jpg`: interior do chalé 7 de manhã, luz pela janela ✅
 - `assets/bg/manor.jpg`: fachada do casarão principal de dia, com a figueira ✅
 - `assets/bg/forest_mist.jpg`: mata fechada com neblina ao amanhecer ✅
 - `assets/bg/stones.jpg`: clareira com círculo de 13 pedras antigas com musgo ✅

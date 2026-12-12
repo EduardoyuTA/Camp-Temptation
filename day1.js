@@ -54,7 +54,7 @@ SCENES.push(
 Object.assign(SCRIPT, {
 
   /* ================= MANHÃ ================= */
-  d1_wake: { bg: "cabin_day", time: "Dia 1 · 6h40", text: "Acordo com o celular vibrando em cima do criado-mudo. Lá fora, a neblina cobre tudo até a altura das janelas.",
+  d1_wake: { bg: "cabin_day", time: "Dia 1 · 6h40", text: "Acordo com o celular vibrando em cima do criado-mudo. O sol já atravessa a figueira na janela e desenha folhas na colcha. Lá embaixo, no vale, a neblina ainda não se desfez.",
     actions: [
       { msg: "luna", from: "luna", photo: "p_luna_iara", text: "Acordei cedo pra pegar a neblina no lago. Olha a foto das 6h12. Tem alguém dentro da água?? Eu tava SOZINHA lá." },
       { replies: { char: "luna", options: [
