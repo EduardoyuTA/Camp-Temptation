@@ -16,16 +16,17 @@ Os nomes diferenciam maiúsculas e minúsculas e não levam acento. Para usar ou
 - `assets/bg/dock.jpg`: píer à noite com céu estrelado
 - `assets/bg/office.jpg`: escritório da administração à noite, luz de vela
 - `assets/bg/bar.jpg`: bar vazio depois de fechar, cadeiras viradas
-- `assets/bg/cabin_day.jpg`: chalé 7 de manhã, luz pela janela
-- `assets/bg/forest_mist.jpg`: mata fechada com neblina ao amanhecer
-- `assets/bg/stones.jpg`: clareira com círculo de 13 pedras antigas com musgo
-- `assets/bg/dining.jpg`: refeitório rústico de manhã, mesas compridas
-- `assets/bg/wall.jpg`: parede de rocha para escalada, de dia
-- `assets/bg/archive.jpg`: depósito empoeirado com caixas e fichários antigos
-- `assets/bg/bar_day.jpg`: o lounge de dia, fechado, luz entrando
-- `assets/bg/bonfire.jpg`: fogueira grande da Noite das Lendas, troncos em roda
-- `assets/bg/shore_night.jpg`: margem lamacenta do lago à noite, com lanternas
-- `assets/bg/cabin13.jpg`: ruína de chalé queimado no meio da mata, à noite
+- `assets/bg/cabin_day.jpg`: interior do chalé 7 de manhã, luz pela janela (ainda falta)
+- `assets/bg/manor.jpg`: fachada do casarão principal de dia, com a figueira ✅
+- `assets/bg/forest_mist.jpg`: mata fechada com neblina ao amanhecer ✅
+- `assets/bg/stones.jpg`: clareira com círculo de 13 pedras antigas com musgo ✅
+- `assets/bg/dining.jpg`: refeitório rústico de manhã, mesas compridas ✅
+- `assets/bg/wall.jpg`: parede de rocha para escalada, de dia ✅
+- `assets/bg/archive.jpg`: depósito empoeirado com caixas e fichários antigos ✅
+- `assets/bg/bar_day.jpg`: o lounge de dia, fechado, luz entrando ✅
+- `assets/bg/bonfire.jpg`: fogueira grande da Noite das Lendas, troncos em roda ✅
+- `assets/bg/shore_night.jpg`: margem lamacenta do lago à noite, com lanternas ✅
+- `assets/bg/cabin13.jpg`: ruína de chalé queimado no meio da mata, à noite ✅
 
 ## Personagens: `assets/chars/<personagem>/<expressao>.png`
 PNG com fundo transparente, cerca de 550×940 ou maior, com a base alinhada ao pé da tela. A `neutro` é obrigatória: quando uma expressão não existe, o jogo usa a neutro. O `avatar.png` é o ícone do celular (256×256).

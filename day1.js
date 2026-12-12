@@ -21,6 +21,7 @@ CHARACTERS.anon = {
 
 Object.assign(BACKGROUNDS, {
   cabin_day:   "linear-gradient(180deg,#f6d9a8 0%,#b98a5a 55%,#5a3d26 100%)",
+  manor:       "linear-gradient(180deg,#bfe0f5 0%,#8aa66a 50%,#4a3a22 100%)",
   forest_mist: "linear-gradient(180deg,#c9d3cf 0%,#7f978c 45%,#2c3d35 100%)",
   stones:      "radial-gradient(ellipse at 50% 70%,#9aa88f 0%,#4f6249 45%,#1d2a1c 100%)",
   dining:      "linear-gradient(180deg,#f3c98b 0%,#a8683a 55%,#4a2c18 100%)",
@@ -64,12 +65,12 @@ Object.assign(SCRIPT, {
 
   /* — com a Camila (aceitou a orientação) — */
   d1_cam_1: { bg: "forest_mist", time: "Dia 1 · 7h00", show: "cam", expr: "sorriso", speaker: "cam", text: "Pontual. Gostei. O resto do grupo desistiu, então é aula particular. Bússola na mão, {name}: norte magnético é pra lá.", next: "d1_cam_2" },
-  d1_cam_2: { bg: "forest_mist", show: "cam", text: "Andamos meia hora em silêncio. A neblina abafa até o barulho dos nossos passos. Camila para de repente numa clareira.", next: "d1_cam_3" },
+  d1_cam_2: { bg: "forest_mist", show: "cam", text: "Andamos meia hora em silêncio. A trilha passa entre figueiras enormes, com raízes que se enroscam nas pedras como dedos. A neblina abafa até o barulho dos nossos passos. Camila para de repente numa clareira.", next: "d1_cam_3" },
   d1_cam_3: { bg: "stones", show: null, text: "No meio da clareira há um círculo de pedras cobertas de musgo. Treze pedras. Quando entro no círculo, a agulha da minha bússola começa a girar sozinha.", fx: "shake", next: "d1_cam_4" },
   d1_cam_4: { bg: "stones", show: "cam", expr: "oculos", speaker: "cam", text: "Minério de ferro no solo. Acontece. (Ela olha para o chão e fica séria.) ...Isso aqui não acontece.", next: "d1_cam_5" },
   d1_cam_5: { bg: "stones", show: "cam", text: "Na terra úmida há pegadas de pés descalços, pequenos. Elas saem da mata e entram no círculo, só que os dedos apontam para trás, como se quem passou andasse de costas.",
     actions: [ { msg: "cam", from: "cam", photo: "p_cam_tracks", text: "Pra registro. Não posta isso em lugar nenhum." } ], next: "d1_cam_6" },
-  d1_cam_6: { bg: "stones", show: "cam", speaker: "cam", text: "Os guias mais velhos chamavam isso de Curupira. Pé virado pra confundir quem segue o rastro. Eu chamo de criança da vila pregando peça.",
+  d1_cam_6: { bg: "stones", show: "cam", speaker: "cam", text: "Os guias mais velhos diziam que o Curupira mora no oco das figueiras velhas. Pé virado pra confundir quem segue o rastro. Eu chamo de criança da vila pregando peça.",
     choices: [
       { text: "\"Criança descalça, às sete da manhã, no meio da serra?\"", aff: { cam: 4 }, flag: "cam_doubt", next: "d1_cam_7a" },
       { text: "\"Concordo. Alguém quer assustar os hóspedes.\"", aff: { cam: 6 }, next: "d1_cam_7b" },
@@ -107,7 +108,7 @@ Object.assign(SCRIPT, {
   d1_bf_mar: { bg: "dining", show: "mar", expr: "servindo", speaker: "mar", text: "Café pro cliente número um. Dica: sumiram três garrafas do meu estoque essa noite, e a porta tava trancada. Passa no bar à tarde que eu te conto.", next: "d1_afternoon" },
 
   /* ================= TARDE ================= */
-  d1_afternoon: { bg: "cabin_day", time: "Dia 1 · 13h00", text: "A tarde é livre. O celular mostra o que está acontecendo no retiro. Onde eu vou?",
+  d1_afternoon: { bg: "manor", time: "Dia 1 · 13h00", text: "Saio para o pátio em frente ao casarão principal. Torres de pedra, telhado de ardósia e, no canto do jardim, uma figueira tão velha que as raízes levantaram as lajes do caminho. A tarde é livre. Onde eu vou?",
     choices: [
       { text: "Parede de escalada com a Val", next: "d1_val_1" },
       { text: "Ensaio no lago com a Luna", next: "d1_luna_1" },
@@ -118,7 +119,7 @@ Object.assign(SCRIPT, {
   /* — Val: Boitatá — */
   d1_val_1: { bg: "wall", show: "val", expr: "concentrada", speaker: "val", text: "Confere o nó. Oito duplo, assim. Se eu cair, é você que me segura. Sem pressão.", next: "d1_val_2" },
   d1_val_2: { bg: "wall", show: null, text: "Val sobe rápido, mas na metade da parede a perna direita falha. Ela fica pendurada um segundo, respira fundo e termina a via devagar.", fx: "shake", next: "d1_val_3" },
-  d1_val_3: { bg: "wall", show: "val", speaker: "val", text: "(Lá de cima, gritando.) {name}! Tem uma marca queimada aqui na rocha. Comprida, tipo uma cobra. E a pedra tá morna.",
+  d1_val_3: { bg: "wall", show: "val", speaker: "val", text: "(Lá de cima, gritando.) {name}! Tem uma marca queimada aqui na rocha, logo acima da parede. Comprida, tipo uma cobra. E a pedra tá morna.",
     actions: [ { msg: "val", from: "val", photo: "p_val_burn", text: "Foto lá de cima. Isso não tava aqui semana passada." } ], next: "d1_val_4" },
   d1_val_4: { bg: "wall", show: "val", speaker: "val", text: "Quando eu era pequena, via umas luzes azuis andando na crista. Meu avô dizia que era o Boitatá, a cobra de fogo que protege a mata de quem faz mal a ela. Eu achava lindo.", next: "d1_val_5" },
   d1_val_5: { bg: "wall", show: "val", speaker: "val", text: "(Ela desce e se senta, massageando o joelho.) Não conta pra ninguém que eu quase caí.",
@@ -178,7 +179,7 @@ Object.assign(SCRIPT, {
     ], next: "d1_legends_1" },
 
   /* ================= NOITE DAS LENDAS ================= */
-  d1_legends_1: { bg: "bonfire", time: "Dia 1 · 20h00", text: "A fogueira grande estala no meio de uma roda de troncos. Todo mundo está ali: hóspedes, equipe, até a Isabela, de braços cruzados no fundo.", next: "d1_legends_2" },
+  d1_legends_1: { bg: "bonfire", time: "Dia 1 · 20h00", text: "A fogueira grande estala no meio de uma roda de troncos, embaixo da figueira centenária que fica atrás do casarão. Todo mundo está ali: hóspedes, equipe, até a Isabela, de braços cruzados no fundo.", next: "d1_legends_2" },
   d1_legends_2: { bg: "bonfire", show: "cam", speaker: "cam", text: "Eu começo, que a minha é curta. Na mata tem um menino de cabelo de fogo e pés virados pra trás. Ele faz quem caça demais andar em círculo até cansar. Moral: respeite a trilha.", next: "d1_legends_3" },
   d1_legends_3: { bg: "bonfire", show: "val", expr: "feliz", speaker: "val", text: "A minha é melhor! O Boitatá é uma cobra de fogo azul, com olhos enormes. Ele queima quem põe fogo na mata. E dizem que dá pra ver na crista em noite sem lua... tipo hoje.", next: "d1_legends_4" },
   d1_legends_4: { bg: "bonfire", show: null, text: "Todo mundo olha para a crista ao mesmo tempo. Lá em cima, uma fileira de luzes azuis se move devagar, como uma coisa comprida se arrastando entre as árvores.", fx: "flicker", next: "d1_legends_5" },
@@ -187,7 +188,7 @@ Object.assign(SCRIPT, {
   d1_legends_7: { bg: "bonfire", show: "hel", speaker: "hel", text: "Nunca acharam o corpo. Desde então, em noites de neblina, alguém bate treze vezes nas portas dos chalés procurando o caminho de volta. Por isso não existe mais chalé 13.", next: "d1_legends_8" },
   d1_legends_8: { bg: "bonfire", show: null, text: "Isabela se levanta e sai da roda sem dizer nada. Antes que alguém comente, um grito longo vem do lago, agudo e humano demais para ser uma garça.", fx: "shake", next: "d1_shore_1" },
   d1_shore_1: { bg: "shore_night", time: "Dia 1 · 21h40", text: "Corremos todos até a margem, com as lanternas tremendo. Não há ninguém. Na lama há pegadas de pés descalços, de mulher, saindo da água e entrando na mata, em direção à cerca norte.", fx: "dark", next: "d1_shore_2" },
-  d1_shore_2: { bg: "shore_night", show: "luna", expr: "fotografando", speaker: "luna", text: "Eu fotografei. Na hora do grito, disparei sem pensar. (Ela olha o visor e empalidece.) Tem uma mulher de branco no meio das árvores.", next: "d1_shore_3" },
+  d1_shore_2: { bg: "shore_night", show: "luna", expr: "timida", speaker: "luna", text: "Eu fotografei. Na hora do grito, disparei sem pensar. (Ela olha o visor e empalidece.) Tem uma mulher de branco no meio das árvores.", next: "d1_shore_3" },
   d1_shore_3: { bg: "shore_night", show: "hel", speaker: "hel", text: "Foi uma garça. Todo mundo de volta para os chalés, agora. (A voz dela não treme, mas as mãos sim.) Ninguém anda sozinho hoje.", next: "d1_walk" },
   d1_walk: { bg: "shore_night", show: null, text: "O grupo se desfaz em duplas. Quem me acompanha de volta?",
     choices: [
@@ -250,7 +251,7 @@ Object.assign(SCRIPT, {
   d1n_cam_3: { cg: "sc_d1_cam", bg: "forest_mist", show: "cam", expr: "sorriso", text: "Uma voz de mulher chama \"{name}\" da direção da cerca norte. Camila segura meu pulso com força e não deixa eu me virar. Só me solta na porta do chalé, e mesmo assim devagar.", endScene: true, next: "d1_end" },
 
   d1n_solo_1: { bg: "forest_mist", time: "Dia 1 · 22h00", show: null, text: "Volto sozinho. A neblina engole a lanterna depois de dois metros. A trilha que eu fiz três vezes hoje parece outra.", fx: "dark", next: "d1n_solo_2" },
-  d1n_solo_2: { bg: "cabin13", show: null, text: "Saio da trilha sem perceber. Na minha frente estão as ruínas negras de um chalé queimado. Numa porta caída, ainda dá para ler o número: 13.", fx: "flicker", next: "d1n_solo_3" },
+  d1n_solo_2: { bg: "cabin13", show: null, text: "Saio da trilha sem perceber. Na minha frente estão as ruínas de um chalé queimado, com a chaminé de pedra ainda de pé e uma figueira enorme debruçada sobre o que sobrou do telhado. Numa porta caída, ainda dá para ler o número: 13.", fx: "flicker", next: "d1n_solo_3" },
   d1n_solo_3: { bg: "cabin13", show: null, text: "Entre as árvores, uma mulher de vestido branco, encharcada, aponta para o norte. Pisco e ela some. Corro até ver as luzes do chalé 7.", flag: "saw_lady", next: "d1_end" },
 
   /* ================= MADRUGADA ================= */
