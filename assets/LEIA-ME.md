@@ -41,16 +41,16 @@ Para usar uma expressão numa fala, adicione `expr: "nome"` ao nó do roteiro.
 
 ## Fotos do celular: `assets/photos/<id>.jpg`
 Cerca de 1080×1080.
-- `assets/photos/p_val_peak.jpg`: Vista do Pico do Corvo (Val)
-- `assets/photos/p_luna_lake.jpg`: O lago às 17h48 (Luna)
-- `assets/photos/p_mar_drink.jpg`: Drink da casa: 'Serra' (Marina)
+- `assets/photos/p_val_peak.jpg`: Vista do Pico do Corvo (Val) ✅
+- `assets/photos/p_luna_lake.jpg`: O lago às 17h48 (Luna) ✅
+- `assets/photos/p_mar_drink.jpg`: Drink da casa: 'Serra' (Marina) ✅
 - `assets/photos/p_isa_map.jpg`: Mapa do retiro (Isabela)
-- `assets/photos/p_luna_iara.jpg`: Lago, 6h12 (o que é aquilo?) (Luna)
-- `assets/photos/p_luna_portrait.jpg`: Autorretrato que você tirou (Luna)
+- `assets/photos/p_luna_iara.jpg`: Lago, 6h12 (o que é aquilo?) (Luna) ✅
+- `assets/photos/p_luna_portrait.jpg`: Autorretrato que você tirou (Luna) ✅
 - `assets/photos/p_isa_register.jpg`: Registro de hóspedes, 1987 (Isabela)
-- `assets/photos/p_mar_cap.jpg`: O gorro vermelho (Marina)
-- `assets/photos/p_val_burn.jpg`: Marca queimada na rocha (Val)
-- `assets/photos/p_cam_tracks.jpg`: Pegadas na clareira (Camila)
+- `assets/photos/p_mar_cap.jpg`: O gorro vermelho (Marina) ✅
+- `assets/photos/p_val_burn.jpg`: Marca queimada na rocha (Val) ✅
+- `assets/photos/p_cam_tracks.jpg`: Pegadas na clareira (Camila) ✅
 
 ## Ilustrações de cena (CG): `assets/cg/<id>.jpg`
 1920×1080. Aparecem em tela cheia no fim de cada cena especial e servem de miniatura na Galeria.

@@ -139,7 +139,7 @@ Object.assign(SCRIPT, {
       { text: "\"Tem certeza? Você disse que odeia.\"", aff: { luna: 4 }, next: "d1_luna_4b" }
     ] },
   d1_luna_4a: { bg: "lake", show: "luna", expr: "neutro", speaker: "luna", text: "(Ela olha o visor e sorri.) Eu pareço... feliz. Que estranho. (O sorriso some.) {name}. Olha atrás de mim, na água.",
-    actions: [ { msg: "luna", from: "luna", photo: "p_luna_portrait", text: "Te mandei a foto. Amplia no canto direito. Tem uma mão saindo da água." } ], next: "d1_luna_5" },
+    actions: [ { msg: "luna", from: "luna", photo: "p_luna_portrait", text: "Te mandei a foto. No visor tinha uma mão saindo da água atrás de mim, eu juro. Na foto, nada. Como assim?" } ], next: "d1_luna_5" },
   d1_luna_4b: { bg: "lake", show: "luna", expr: "timida", speaker: "luna", text: "Tenho. É por isso que eu pedi pra você. (Ela mesma aperta o disparador, virando a câmera para nós dois.) Pronto. Dividimos a culpa.", next: "d1_luna_5" },
   d1_luna_5: { bg: "lake", show: null, text: "Um canto baixo atravessa o lago, sem palavras, vindo de lugar nenhum. A água, parada até então, faz um círculo perfeito perto do píer.", fx: "dark", next: "d1_luna_6" },
   d1_luna_6: { bg: "lake", show: "luna", speaker: "luna", text: "Iara. A mãe-d'água. Ela canta pra quem se aproxima sozinho. (Ela segura a manga da minha camisa.) Que bom que eu não tô sozinha.", next: "d1_dusk" },
