@@ -12,14 +12,14 @@
   const newState = () => ({
     node: "start", name: "Você", time: "",
     aff: Object.fromEntries(Object.keys(CHARACTERS).map((k) => [k, 0])),
-    flags: {}, threads: {}, unread: {}, pending: {}, photos: [],
+    flags: {}, threads: {}, unread: {}, pending: {}, photos: [], music: null,
     queued: null // resposta enviada cuja continuação (answer/goto) ainda não chegou
   });
   let S = newState();
   let replay = null; // { snapshot } quando revendo uma cena pela Galeria
 
   const settings = Object.assign(
-    { volume: 60, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
+    { volume: 60, ambient: 70, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
     JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")
   );
   const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -95,6 +95,8 @@
     if (node.time) { S.time = node.time; }
     $("timeTag").textContent = S.time;
     $("clock").textContent = storyClock();
+    if (node.music !== undefined && !restore) S.music = node.music;
+    playScene();
     game.classList.remove("fx-flicker", "fx-shake", "fx-dark");
     if (node.fx) { void game.offsetWidth; node.fx.split(" ").forEach((f) => game.classList.add("fx-" + f)); }
     $("timeTag").classList.toggle("hidden", !S.time);
@@ -310,6 +312,12 @@
     return { "Chegada · Tarde": "15:40", "Chegada · Fim de tarde": "16:30", "Chegada · Pôr do sol": "17:48", "Chegada · Noite": "20:30", "Chegada · Meia-noite": "00:00" }[S.time] || "23:59";
   }
 
+  // Som ambiente e música do nó atual
+  function playScene() {
+    const h = +storyClock().slice(0, 2);
+    Ambience.scene(SCRIPT[S.node].bg, h >= 19 || h < 5, S.music);
+  }
+
   function updateBadge() {
     const n = badgeCount();
     const b = $("phoneBadge");
@@ -407,6 +415,7 @@
       }).join("");
       const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${key}" data-val="${v}" class="${String(settings[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
       h = `<div class="set-row"><label>Volume <span>${settings.volume}%</span></label><input type="range" min="0" max="100" value="${settings.volume}" data-range="volume"></div>
+        <div class="set-row"><label>Ambiente e música <span>${settings.ambient}%</span></label><input type="range" min="0" max="100" value="${settings.ambient}" data-range="ambient"></div>
         <div class="set-row"><label>Velocidade do texto <span>${settings.speed >= 100 ? "Instantâneo" : settings.speed}</span></label><input type="range" min="5" max="100" value="${settings.speed}" data-range="speed"></div>
         <div class="set-row"><label>Opacidade da caixa de diálogo <span>${settings.dlgAlpha}%</span></label><input type="range" min="30" max="100" value="${settings.dlgAlpha}" data-range="dlgAlpha"></div>
         <div class="set-row"><label>Som de digitação</label>${seg("sfx", [[true, "Ligado"], [false, "Desligado"]])}</div>
@@ -440,6 +449,7 @@
     const k = e.target.dataset.range;
     if (!k) return;
     settings[k] = +e.target.value; applySettings();
+    if (k === "volume" || k === "ambient") playScene();
     e.target.previousElementSibling.querySelector("span").textContent =
       k === "speed" ? (settings.speed >= 100 ? "Instantâneo" : settings.speed) : settings[k] + "%";
   });
@@ -454,6 +464,7 @@
     game.classList.toggle("phone-left", settings.side === "left");
     game.classList.toggle("phone-right", settings.side !== "left");
     game.style.setProperty("--dlg-alpha", settings.dlgAlpha / 100);
+    Ambience.setLevel(1.4 * settings.volume * settings.ambient / 10000);
     saveSettings();
   }
 
@@ -464,6 +475,7 @@
     // Trocar de cena no meio de uma revisita mantém o progresso original guardado
     if (replay) S = JSON.parse(replay.snapshot);
     replay = { snapshot: JSON.stringify(S), scene: sc };
+    S.music = null;
     closePhone();
     toast(CHARACTERS[sc.char], `Revendo: ${sc.title}`);
     goto(sc.start);
@@ -512,6 +524,7 @@
   /* ---------- Tela de título ---------- */
   function showTitle() {
     clearInterval(typing); typing = null; replay = null; clearTimeout(replyTimer);
+    Ambience.scene(null);
     $("title").classList.remove("hidden");
     updateTitleButtons();
   }

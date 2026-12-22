@@ -121,6 +121,7 @@ const SCENES = [
      actions  executadas ao entrar: { msg, from, text, photo },
               { replies: { char, options:[{ text, aff, answer, flag, goto }] } },
               { flag }, { aff:{...} }, { time }
+     music    "suspense" liga a música (continua nos nós seguintes); null desliga
      wait     o nó só avança quando a flag indicada existir
      endScene marca o fim de uma cena (volta à Galeria em revisita)
    --------------------------------------------------------- */
