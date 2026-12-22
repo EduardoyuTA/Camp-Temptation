@@ -114,6 +114,7 @@ const SCENES = [
      cg       ilustração de tela cheia (assets/cg/<cg>.jpg), ex.: cenas especiais e +18
      speaker  "me", chave de personagem, ou omitido (narração)
      text     fala. {name} vira o nome do jogador.
+     alt      [{ if, text }] variações da fala: vale a primeira cuja condição bater; senão, usa text
      next     próximo nó
      choices  [{ text, aff:{val:5}, flag, next }]
      input    "name" pede o nome do jogador
@@ -282,5 +283,6 @@ const SCRIPT = {
   x_placeholder_cam: { cg: "x_cam", bg: "trail", show: "cam", text: "[CENA +18 — Camila] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
   x_placeholder_isa: { cg: "x_isa", bg: "office", show: "isa",  text: "[CENA +18 — Isabela] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
 
-  end_prologue: { bg: "black", time: "Fim da chegada", text: "Fim da chegada. Sua noite foi salva na Galeria. Dica: salve o jogo em Configurações antes de seguir.", choices: [ { text: "Continuar para o Dia 1", next: "d1_wake" }, { text: "Voltar ao início", next: "__title" } ] }
+  end_prologue: { bg: "black", time: "Fim da chegada", text: "Fim da chegada. Dica: salve o jogo em Configurações antes de seguir.",
+    alt: [ { if: { any: [ { flag: "seen_night_val" }, { flag: "seen_night_luna" }, { flag: "seen_night_mar" }, { flag: "seen_night_isa" } ] }, text: "Fim da chegada. Sua noite foi salva na Galeria. Dica: salve o jogo em Configurações antes de seguir." } ], choices: [ { text: "Continuar para o Dia 1", next: "d1_wake" }, { text: "Voltar ao início", next: "__title" } ] }
 };

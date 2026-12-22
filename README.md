@@ -2,14 +2,14 @@
 
 Visual novel adulta (+18) em primeira pessoa, ambientada num retiro só para adultos na serra. Todas as personagens têm 21 anos ou mais.
 
-Este repositório tem o **protótipo web** jogável (HTML, CSS e JavaScript puros, sem dependências) com o prólogo, o sistema de afinidade e o celular interativo.
+Este repositório tem o **protótipo web** jogável (HTML, CSS e JavaScript puros, sem dependências) com a Chegada e o Dia 1, o sistema de afinidade e o celular interativo.
 
 ## Como jogar
 
 Abra o `index.html` no navegador. Não precisa instalar nada.
 
 - **Espaço / clique:** avançar o diálogo
-- **1–3:** escolher uma opção
+- **1–7:** escolher uma opção
 - **C** ou botão 📱: mostrar ou ocultar o celular
 
 ## Estrutura

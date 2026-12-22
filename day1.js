@@ -162,7 +162,7 @@ Object.assign(SCRIPT, {
   d1_mar_1: { bg: "bar_day", show: "mar", speaker: "mar", text: "Entra, fecha a porta. Olha isso: três garrafas sumiram, as cadeiras amanheceram viradas pro lado contrário e tinha um nó em TODOS os panos de prato.", next: "d1_mar_2" },
   d1_mar_2: { bg: "bar_day", show: "mar", expr: "servindo", speaker: "mar", text: "Meu avô tinha um bar em Minas e deixava uma dose de cachaça no balcão toda sexta. 'Pro Saci não bagunçar.' Eu sempre ri disso.", next: "d1_mar_3" },
   d1_mar_3: { bg: "bar_day", show: null, text: "Um redemoinho de guardanapos se levanta do chão, sem janela aberta, e gira até se desfazer em cima do balcão. Onde ele some, ficou um gorrinho vermelho de tricô.",
-    actions: [ { msg: "mar", from: "mar", photo: "p_mar_cap", text: "Fotografei antes que ele sumisse também. Não é de ninguém da equipe." } ], fx: "shake", next: "d1_mar_4" },
+    actions: [ { msg: "mar", from: "mar", photo: "p_mar_cap", text: "Fotografei antes que ele sumisse também. Não é de ninguém da equipe." } ], fx: "shake", flag: "mar_bar", next: "d1_mar_4" },
   d1_mar_4: { bg: "bar_day", show: "mar", speaker: "mar", text: "...Tá. Isso eu não consigo explicar. (Ela ri, nervosa.) Você acha que eu deixo a dose?",
     choices: [
       { text: "\"Deixa. E serve uma pra gente também.\"", aff: { mar: 9 }, flag: "mar_saci", next: "d1_mar_5a" },
@@ -208,7 +208,8 @@ Object.assign(SCRIPT, {
       { text: "\"Do que tem além da cerca norte, talvez.\"", aff: { val: 4 }, flag: "val_north", next: "d1n_val_3" },
       { text: "\"Agora, de você subir aquela parede de novo.\"", aff: { val: 6 }, next: "d1n_val_3" }
     ] },
-  d1n_val_3: { cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.", endScene: true, next: "d1_end" },
+  d1n_val_3: { cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.",
+    alt: [ { if: { notFlag: "val_knee" }, text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Enrola a faixa pra mim? Sozinha nunca fica firme.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim." } ], endScene: true, next: "d1_end" },
 
   d1n_luna_1: { bg: "cabin", time: "Dia 1 · 22h00", show: "luna", actions: [ { flag: "seen_d1_luna" } ], expr: "timida", speaker: "luna", text: "Eu montei um laboratório de revelação no meu chalé. Preciso revelar o filme de hoje, e não quero fazer isso sozinha. Vem comigo?", next: "d1n_luna_2" },
   d1n_luna_2: { bg: "cabin", show: "luna", speaker: "luna", text: "(Sob a luz vermelha, as fotos vão aparecendo no banho de revelação.) Em todas que eu tirei hoje ela tá mais perto. Na primeira, no meio do lago. Na última, na margem.",
@@ -218,24 +219,29 @@ Object.assign(SCRIPT, {
     ] },
   d1n_luna_3: { cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "A última foto surge devagar no banho: a figueira do casarão, à noite, e um casal se beijando embaixo dela. Somos nós dois. Luna levanta o papel molhado, de boca aberta. \"{name}... eu nunca tirei essa foto.\"", endScene: true, next: "d1_end" },
 
-  d1n_isa_1: { bg: "office", time: "Dia 1 · 22h00", show: "isa", actions: [ { flag: "seen_d1_isa" } ], expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.", next: "d1n_isa_2" },
+  d1n_isa_1: { bg: "office", time: "Dia 1 · 22h00", show: "isa", actions: [ { flag: "seen_d1_isa" } ], expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.",
+    alt: [ { if: { notFlag: "isa_archive" }, text: "A mulher da história tem nome: Adèle Moreau. Minha tia-avó. E a Helena contou como se fosse lenda, na frente de todo mundo. Ela sabia, {name}. Sempre soube." } ], next: "d1n_isa_2" },
   d1n_isa_2: { bg: "office", show: "isa", speaker: "isa", text: "(Ela solta o coque e esfrega os olhos.) Amanhã eu vou atrás do que sobrou do chalé 13. Com ou sem regra da cerca norte.",
     choices: [
       { text: "\"Então eu vou com você.\"", aff: { isa: 8 }, flag: "isa_pact", next: "d1n_isa_3" },
       { text: "\"Fala com a Helena primeiro.\"", aff: { isa: 2, hel: 2 }, next: "d1n_isa_3" }
     ] },
-  d1n_isa_3: { cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.", endScene: true, next: "d1_end" },
+  d1n_isa_3: { cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.",
+    alt: [ { if: { notFlag: "isa_archive" }, text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre à luz do lampião o registro de hóspedes de 1987, que achou hoje no arquivo, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar." } ], endScene: true, next: "d1_end" },
 
-  d1n_mar_1: { bg: "bar", time: "Dia 1 · 22h00", show: "mar", actions: [ { flag: "seen_d1_mar" } ], expr: "servindo", speaker: "mar", text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve duas doses.) A do Saci continua lá, viu? Intacta.", next: "d1n_mar_2" },
+  d1n_mar_1: { bg: "bar", time: "Dia 1 · 22h00", show: "mar", actions: [ { flag: "seen_d1_mar" } ], expr: "servindo", speaker: "mar", text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve duas doses.) A do Saci continua lá, viu? Intacta.",
+    alt: [ { if: { notFlag: "mar_bar" }, text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve três doses e afasta uma.) Essa é do Saci. Meu avô fazia isso no bar dele, e hoje sumiu garrafa demais pra eu continuar rindo." } ], next: "d1n_mar_2" },
   d1n_mar_2: { bg: "bar", show: "mar", speaker: "mar", text: "Sabe o que me assusta de verdade? Não é fantasma. É ficar mais uma temporada aqui e nunca abrir meu bar. (Ela gira o copo.) Isso sim é assombração.",
     choices: [
       { text: "\"Então esse é o último verão. Eu cobro.\"", aff: { mar: 6 }, flag: "mar_promise", next: "d1n_mar_3" },
       { text: "\"E se o bar fosse aqui?\"", aff: { mar: 3 }, next: "d1n_mar_3" }
     ] },
-  d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.", endScene: true, next: "d1_end" },
+  d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.",
+    alt: [ { if: { notFlag: "mar_bar" }, text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado de um gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha." } ], endScene: true, next: "d1_end" },
 
   d1n_hel_1: { bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.", next: "d1n_hel_2" },
   d1n_hel_2: { bg: "office", show: "hel", expr: "oculos", speaker: "hel", text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a Adèle entrar no lago.",
+    alt: [ { if: { notFlag: "isa_archive" }, text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a hóspede entrar no lago. Adèle Moreau. Sim, Moreau, como a Isabela." } ],
     choices: [
       { text: "\"Por que você nunca contou isso pra Isabela?\"", aff: { hel: 4 }, flag: "hel_truth", next: "d1n_hel_3" },
       { text: "Fico em silêncio e deixo ela continuar.", aff: { hel: 7 }, next: "d1n_hel_3" }
@@ -260,5 +266,6 @@ Object.assign(SCRIPT, {
   d1_end_2: { bg: "cabin", text: "Então começam as batidas na porta. Lentas. Uma. Duas. Três... Conto até doze, e o silêncio que fica depois é pior que o barulho.", fx: "shake dark", next: "d1_end_3" },
   d1_end_3: { bg: "cabin", text: "A décima terceira não vem. Em vez dela, o celular vibra de novo.",
     actions: [ { msg: "anon", from: "anon", text: "falta uma. amanhã eu volto. não passe da cerca." } ], next: "d1_fin" },
-  d1_fin: { bg: "black", time: "Fim do Dia 1", text: "Fim do Dia 1. Continua no Dia 2. Suas cenas da noite foram salvas na Galeria.", choices: [ { text: "Voltar ao início", next: "__title" } ] }
+  d1_fin: { bg: "black", time: "Fim do Dia 1", text: "Fim do Dia 1. A cena desta noite foi salva na Galeria. Continua no Dia 2.",
+    alt: [ { if: { flag: "saw_lady" }, text: "Fim do Dia 1. Continua no Dia 2." } ], choices: [ { text: "Voltar ao início", next: "__title" } ] }
 });

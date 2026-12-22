@@ -84,6 +84,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 .replies { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #333; }
 .replies button { padding: 9px 12px; border-radius: 12px; background: #2b2838; color: #eee; text-align: left; font-size: 13px; }
 .replies button:hover { background: #3a3550; }
+.replay-note { margin-top: 10px; font-size: 12px; opacity: .6; }
 .typing { align-self: flex-start; font-size: 12px; opacity: .5; }
 
 .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -125,8 +126,9 @@ button { font: inherit; cursor: pointer; border: 0; }
 .danger { width: 100%; padding: 9px; border-radius: 10px; background: #3a1620; color: #ff9aa8; margin-top: 6px; }
 
 /* ---------- Toast ---------- */
-#toast { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); padding: 10px 16px; border-radius: 14px; background: rgba(20,18,28,.95); border: 1px solid #333; font-size: 14px; z-index: 30; cursor: pointer; display: flex; gap: 10px; align-items: center; animation: drop .3s; max-width: 420px; }
-@keyframes drop { from { transform: translate(-50%, -20px); opacity: 0; } }
+#toast { position: absolute; top: 56px; left: 20px; padding: 10px 16px; border-radius: 14px; background: rgba(20,18,28,.95); border: 1px solid #333; font-size: 14px; z-index: 30; cursor: pointer; display: flex; gap: 10px; align-items: center; animation: drop .3s; max-width: 420px; }
+#game.phone-left #toast { left: auto; right: 20px; }
+@keyframes drop { from { transform: translateY(-20px); opacity: 0; } }
 
 /* ---------- Título ---------- */
 .overlay { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center;
