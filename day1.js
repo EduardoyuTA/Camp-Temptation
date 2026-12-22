@@ -141,7 +141,7 @@ Object.assign(SCRIPT, {
   d1_luna_4a: { bg: "lake", show: "luna", expr: "neutro", speaker: "luna", text: "(Ela olha o visor e sorri.) Eu pareço... feliz. Que estranho. (O sorriso some.) {name}. Olha atrás de mim, na água.",
     actions: [ { msg: "luna", from: "luna", photo: "p_luna_portrait", text: "Te mandei a foto. No visor tinha uma mão saindo da água atrás de mim, eu juro. Na foto, nada. Como assim?" } ], next: "d1_luna_5" },
   d1_luna_4b: { bg: "lake", show: "luna", expr: "timida", speaker: "luna", text: "Tenho. É por isso que eu pedi pra você. (Ela mesma aperta o disparador, virando a câmera para nós dois.) Pronto. Dividimos a culpa.", next: "d1_luna_5" },
-  d1_luna_5: { bg: "lake", show: null, text: "Um canto baixo atravessa o lago, sem palavras, vindo de lugar nenhum. A água, parada até então, faz um círculo perfeito perto do píer.", fx: "dark", next: "d1_luna_6" },
+  d1_luna_5: { bg: "lake", show: null, text: "Um canto baixo atravessa o lago, sem palavras, vindo de lugar nenhum. A água, parada até então, faz um círculo perfeito perto do píer.", fx: "dark", flag: "luna_lake", next: "d1_luna_6" },
   d1_luna_6: { bg: "lake", show: "luna", speaker: "luna", text: "Iara. A mãe-d'água. Ela canta pra quem se aproxima sozinho. (Ela segura a manga da minha camisa.) Que bom que eu não tô sozinha.", next: "d1_dusk" },
 
   /* — Isabela: Dama do Chalé 13 — */
@@ -183,11 +183,30 @@ Object.assign(SCRIPT, {
   d1_legends_2: { bg: "bonfire", show: "cam", speaker: "cam", text: "Eu começo, que a minha é curta. Na mata tem um menino de cabelo de fogo e pés virados pra trás. Ele faz quem caça demais andar em círculo até cansar. Moral: respeite a trilha.", next: "d1_legends_3" },
   d1_legends_3: { bg: "bonfire", show: "val", expr: "feliz", speaker: "val", text: "A minha é melhor! O Boitatá é uma cobra de fogo azul, com olhos enormes. Ele queima quem põe fogo na mata. E dizem que dá pra ver na crista em noite sem lua... tipo hoje.", next: "d1_legends_4" },
   d1_legends_4: { bg: "bonfire", show: null, text: "Todo mundo olha para a crista ao mesmo tempo. Lá em cima, uma fileira de luzes azuis se move devagar, como uma coisa comprida se arrastando entre as árvores.", fx: "flicker", next: "d1_legends_5" },
-  d1_legends_5: { bg: "bonfire", show: "cam", speaker: "cam", text: "(Baixinho, para mim.) Tem uma estrada de serviço lá em cima. São lanternas. ...Eu acho.", next: "d1_legends_6" },
+  d1_legends_5: { bg: "bonfire", show: "cam", speaker: "cam", text: "(Baixinho, para mim.) Tem uma estrada de serviço lá em cima. São lanternas. ...Eu acho.",
+    choices: [
+      { text: "\"Lanterna não anda em fila desse jeito.\"", aff: { val: 4 }, next: "d1_legends_5a" },
+      { text: "\"Então são lanternas. Respira, chefe.\"", aff: { cam: 4 }, next: "d1_legends_5b" },
+      { text: "Paro de olhar a crista e olho para a Helena.", aff: { hel: 4 }, flag: "watched_hel", next: "d1_legends_5c" },
+      { text: "Aceito a caneca que a Marina me estende.", aff: { mar: 4 }, next: "d1_legends_5d" }
+    ] },
+  d1_legends_5a: { bg: "bonfire", show: "val", speaker: "val", text: "(Val me ouve e chega mais perto no tronco.) Obrigada. Pela primeira vez na vida alguém vê a mesma coisa que eu.", next: "d1_legends_6" },
+  d1_legends_5b: { bg: "bonfire", show: "cam", expr: "sorriso", speaker: "cam", text: "(Ela solta o ar, que estava prendendo.) Chefe. Gostei. Se elas descerem de lá, você corre comigo, combinado?", next: "d1_legends_6" },
+  d1_legends_5c: { bg: "bonfire", show: "hel", text: "Helena é a única que não olha para as luzes. Ela olha para o relógio de pulso, como quem espera uma visita. Quando percebe que eu vi, puxa a manga do blazer e sorri.", next: "d1_legends_6" },
+  d1_legends_5d: { bg: "bonfire", show: "mar", expr: "servindo", speaker: "mar", text: "Quentão. Cura susto, frio e amor mal resolvido. (Ela olha para a crista e enche a própria caneca até a borda.) Hoje é pelo susto.", next: "d1_legends_6" },
   d1_legends_6: { bg: "bonfire", show: "hel", expr: "oculos", speaker: "hel", text: "Minha vez. Em julho de 1987, uma hóspede ficou no chalé 13. Sempre de branco. Na última noite, ela atravessou o salão descalça, desceu até o lago e entrou na água. O chalé pegou fogo naquela mesma noite.", next: "d1_legends_7" },
   d1_legends_7: { bg: "bonfire", show: "hel", speaker: "hel", text: "Nunca acharam o corpo. Desde então, em noites de neblina, alguém bate treze vezes nas portas dos chalés procurando o caminho de volta. Por isso não existe mais chalé 13.", next: "d1_legends_8" },
   d1_legends_8: { bg: "bonfire", show: null, text: "Isabela se levanta e sai da roda sem dizer nada. Antes que alguém comente, um grito longo vem do lago, agudo e humano demais para ser uma garça.", fx: "shake", next: "d1_shore_1" },
-  d1_shore_1: { bg: "shore_night", time: "Dia 1 · 21h40", text: "Corremos todos até a margem, com as lanternas tremendo. Não há ninguém. Na lama há pegadas de pés descalços, de mulher, saindo da água e entrando na mata, em direção à cerca norte.", fx: "dark", next: "d1_shore_2" },
+  d1_shore_1: { bg: "shore_night", time: "Dia 1 · 21h40", text: "Corremos todos até a margem, com as lanternas tremendo. Não há ninguém. Na lama há pegadas de pés descalços, de mulher, saindo da água e entrando na mata, em direção à cerca norte.", fx: "dark",
+    choices: [
+      { text: "Sigo as pegadas com a Camila até onde a lanterna alcança.", aff: { cam: 4 }, next: "d1_shore_1a" },
+      { text: "Vou até a Luna, que está parada na beira da água.", aff: { luna: 4 }, next: "d1_shore_1b" },
+      { text: "Procuro a Isabela, que saiu da roda antes do grito.", aff: { isa: 4 }, next: "d1_shore_1c" }
+    ] },
+  d1_shore_1a: { bg: "shore_night", show: "cam", speaker: "cam", text: "(As pegadas somem dez passos mata adentro, no meio do barro liso. Camila ilumina em volta, duas vezes.) Ninguém pula tão longe. Volta. Agora. Atrás de mim.", next: "d1_shore_2" },
+  d1_shore_1b: { bg: "shore_night", show: "luna", expr: "timida", speaker: "luna", text: "(Ela só percebe que está tremendo quando eu coloco meu casaco nos ombros dela.) Era a mesma voz, {name}. A que cantarola. Só que agora ela gritou.",
+    alt: [ { if: { notFlag: "luna_lake" }, text: "(Ela só percebe que está tremendo quando eu coloco meu casaco nos ombros dela.) Passei o dia ouvindo alguém cantarolar perto da água, {name}. Era essa voz. Só que agora ela gritou." } ], next: "d1_shore_2" },
+  d1_shore_1c: { bg: "shore_night", show: "isa", expr: "seria", speaker: "isa", text: "(Encontro Isabela perto da trilha, sozinha, com os sapatos secos.) Não fui eu. Eu vim ver o lago, e a água já estava se mexendo. (Ela demora a soltar meu braço.)", next: "d1_shore_2" },
   d1_shore_2: { bg: "shore_night", show: "luna", expr: "timida", speaker: "luna", text: "Eu fotografei. Na hora do grito, disparei sem pensar. (Ela olha o visor e empalidece.) Tem uma mulher de branco no meio das árvores.", next: "d1_shore_3" },
   d1_shore_3: { bg: "shore_night", show: "hel", speaker: "hel", text: "Foi uma garça. Todo mundo de volta para os chalés, agora. (A voz dela não treme, mas as mãos sim.) Ninguém anda sozinho hoje.", next: "d1_walk" },
   d1_walk: { bg: "shore_night", show: null, text: "O grupo se desfaz em duplas. Quem me acompanha de volta?",
@@ -239,7 +258,8 @@ Object.assign(SCRIPT, {
   d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.",
     alt: [ { if: { notFlag: "mar_bar" }, text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado de um gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha." } ], endScene: true, next: "d1_end" },
 
-  d1n_hel_1: { bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.", next: "d1n_hel_2" },
+  d1n_hel_1: { bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.",
+    alt: [ { if: { flag: "watched_hel" }, text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. (Ela me serve uma taça.) Todo mundo olhava para a crista, e você olhava para mim. Isso merece o melhor vinho da adega." } ], next: "d1n_hel_2" },
   d1n_hel_2: { bg: "office", show: "hel", expr: "oculos", speaker: "hel", text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a Adèle entrar no lago.",
     alt: [ { if: { notFlag: "isa_archive" }, text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a hóspede entrar no lago. Adèle Moreau. Sim, Moreau, como a Isabela." } ],
     choices: [
