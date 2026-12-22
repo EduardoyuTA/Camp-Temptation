@@ -10,15 +10,18 @@
 
   /* ---------- Estado ---------- */
   const newState = () => ({
+    bonds: Object.fromEntries(Object.keys(RELATIONS).map(k => [k, { trust:0, attraction:0, jealousy:0 }])),
+    afternoon: null,
     node: "start", name: "Você", time: "",
     aff: Object.fromEntries(Object.keys(CHARACTERS).map((k) => [k, 0])),
-    flags: {}, threads: {}, unread: {}, pending: {}, photos: []
+    flags: {}, threads: {}, unread: {}, pending: {}, photos: [], music: null,
+    queued: null // resposta enviada cuja continuação (answer/goto) ainda não chegou
   });
   let S = newState();
   let replay = null; // { snapshot } quando revendo uma cena pela Galeria
 
   const settings = Object.assign(
-    { volume: 60, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
+    { volume: 60, ambient: 70, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
     JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")
   );
   const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -57,6 +60,9 @@
     return true;
   }
 
+  // Texto do nó: a primeira variação de 'alt' cuja condição valer, ou o 'text' padrão
+  const nodeText = (node) => ((node.alt || []).find((a) => test(a.if)) || node).text;
+
   function addAff(map) {
     if (!map) return;
     for (const [k, d] of Object.entries(map)) {
@@ -76,7 +82,13 @@
     const node = SCRIPT[id];
     if (!node) return console.warn("Nó inexistente:", id);
     S.node = id;
-    if (node.bg) $("bg").style.background = `url("${ART.bg(node.bg)}") center/cover no-repeat, ${BACKGROUNDS[node.bg]}`;
+    if (!restore && !replay && id === "d1_end" && S.followUp) {
+      const k = S.followUp;
+      S.followUp = null;
+      runAction({msg:k, text:S.bonds[k].trust >= 13 ? RELATIONS[k].close : RELATIONS[k].warm});
+    }
+    waitingInput = false;
+    if (node.bg) $("bg").style.background = (node.bg === "black" ? "" : `url("${ART.bg(node.bg)}") center/cover no-repeat, `) + BACKGROUNDS[node.bg];
 
     // Ilustração de tela cheia (CG)
     const cg = $("cg");
@@ -89,6 +101,9 @@
     } else cg.classList.add("hidden");
     if (node.time) { S.time = node.time; }
     $("timeTag").textContent = S.time;
+    $("clock").textContent = storyClock();
+    if (node.music !== undefined && !restore) S.music = node.music;
+    playScene();
     game.classList.remove("fx-flicker", "fx-shake", "fx-dark");
     if (node.fx) { void game.offsetWidth; node.fx.split(" ").forEach((f) => game.classList.add("fx-" + f)); }
     $("timeTag").classList.toggle("hidden", !S.time);
@@ -131,7 +146,9 @@
 
     $("choices").innerHTML = "";
     $("nameInput").classList.add("hidden");
-    typeText(fmt(node.text));
+    phone.pin = null;
+    typeText(fmt(nodeText(node)));
+    if (["map", "home"].includes(phone.screen)) renderPhone();
     autosave();
   }
 
@@ -139,6 +156,7 @@
     clearInterval(typing);
     fullText = t;
     const el = $("text");
+    el.scrollTop = 0;
     $("dialogue").classList.remove("ready");
     if (settings.speed >= 100) { el.textContent = t; return finishTyping(); }
     let i = 0;
@@ -170,6 +188,14 @@
   function showChoices(list) {
     const box = $("choices");
     box.innerHTML = "";
+    if (!replay && excursions[S.node]) {
+      const map = document.createElement("button");
+      map.className = "map-link";
+      map.textContent = "◇  Abrir mapa do retiro";
+      map.onclick = () => { openPhone(); phoneGo("map"); };
+      box.appendChild(map);
+      renderPhone();
+    }
     list.filter((c) => test(c.if)).forEach((c, i) => {
       const b = document.createElement("button");
       b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}`;
@@ -178,7 +204,41 @@
     });
   }
 
+  function adjustBond(k, trust, attraction, jealousy = 0) {
+    const b = S.bonds[k];
+    b.trust = clamp(b.trust + trust);
+    b.attraction = clamp(b.attraction + attraction);
+    b.jealousy = clamp(b.jealousy + jealousy);
+  }
+
+  function relationshipChoice(c) {
+    const i = SCRIPT[S.node].choices.indexOf(c);
+    for (const [k, data] of Object.entries(RELATIONS)) {
+      const delta = data.choices[S.node]?.[i];
+      if (delta) adjustBond(k, ...delta);
+    }
+    if (S.node === "d1_afternoon") {
+      S.afternoon = excursions.d1_afternoon[i][0];
+      adjustBond(S.afternoon, 2, 7);
+    }
+    if (S.node !== "d1_walk") return;
+    const k = excursions.d1_walk[i][0], prev = S.afternoon;
+    if (!k) return;
+    adjustBond(k, 3, 8, -5);
+    if (prev && prev !== k && S.bonds[prev].attraction >= 10) {
+      adjustBond(prev, 0, 0, 12);
+      runAction({msg:prev, text:RELATIONS[prev].jealous});
+      if (!S.pending[prev]) runAction({replies:{char:prev, options:[
+        {text:"Gostei da nossa tarde. Vamos conversar amanhã?", answer:"Vamos. Obrigada por falar comigo.", bond:[5,2,-10]},
+        {text:"Gosto da sua companhia, mas prefiro manter a amizade.", answer:"Entendi. Obrigada pela sinceridade.", bond:[4,-8,-12]}
+      ]}});
+    }
+    const b = S.bonds[k];
+    if (b.trust >= 13 || b.attraction >= 15) S.followUp = k;
+  }
+
   function choose(c) {
+    if (!replay) relationshipChoice(c);
     sfxClick();
     $("choices").innerHTML = "";
     addAff(c.aff);
@@ -187,7 +247,7 @@
   }
 
   function advance() {
-    if (waitingInput) return;
+    if (waitingInput || (S.queued && S.queued.goto)) return; // convite aceito: a cena já vai trocar
     if (typing) return finishTyping();
     const node = SCRIPT[S.node];
     if (node.choices) return;
@@ -237,26 +297,45 @@
     updateBadge(); renderPhone();
   }
 
+  let replyTimer = null;
   function reply(char, opt) {
+    if (S.queued && S.queued.goto) return;
+    flushQueued(); // resposta anterior ainda a caminho
     sfxClick();
     delete S.pending[char];
     S.threads[char].push({ from: "me", text: fmt(opt.text) });
+    if (!replay && opt.goto) adjustBond(char, 1, 5);
+    if (!replay && opt.bond) adjustBond(char, ...opt.bond);
     addAff(opt.aff);
     if (opt.flag) S.flags[opt.flag] = true;
-    renderPhone();
-    setTimeout(() => {
-      if (opt.answer) {
-        S.threads[char].push({ from: char, text: fmt(opt.answer) });
-        sfxNotify(); renderPhone();
-      }
-      if (opt.goto) {
-        // Um convite aceito cancela os outros convites da mesma noite
-        for (const [k, opts] of Object.entries(S.pending)) if (opts.some((o) => o.goto)) delete S.pending[k];
-        updateBadge();
-        setTimeout(() => { closePhone(); goto(opt.goto); }, 900);
-      } else if (SCRIPT[S.node].wait) checkWaitDone();
-      autosave();
+    // Um convite aceito cancela os outros convites da mesma noite
+    if (opt.goto) for (const [k, opts] of Object.entries(S.pending)) if (opts.some((o) => o.goto)) delete S.pending[k];
+    S.queued = { char, answer: opt.answer, goto: opt.goto };
+    updateBadge(); renderPhone(); autosave();
+    replyTimer = setTimeout(() => {
+      deliverAnswer(); autosave();
+      if (S.queued.goto) replyTimer = setTimeout(flushQueued, 900);
+      else flushQueued();
     }, 650);
+  }
+
+  function deliverAnswer() {
+    const q = S.queued;
+    if (!q.answer) return;
+    S.threads[q.char].push({ from: q.char, text: fmt(q.answer) });
+    q.answer = null;
+    sfxNotify(); renderPhone();
+  }
+
+  // Conclui na hora a resposta que estava a caminho (também ao carregar um save feito nesse instante)
+  function flushQueued() {
+    clearTimeout(replyTimer);
+    const q = S.queued;
+    if (!q) return;
+    deliverAnswer();
+    S.queued = null;
+    if (q.goto) { closePhone(); goto(q.goto); }
+    else if (SCRIPT[S.node].wait) checkWaitDone();
   }
 
   /* ---------- Celular ---------- */
@@ -266,39 +345,97 @@
   function closePhone() { game.classList.add("phone-closed"); }
   function togglePhone() { sfxClick(); phoneIsOpen() ? closePhone() : openPhone(); }
 
-  const TITLES = { home: "Início", messages: "Mensagens", chat: "", gallery: "Galeria", viewer: "Foto", contacts: "Contatos", contact: "", settings: "Configurações" };
-  const PARENT = { messages: "home", chat: "messages", gallery: "home", viewer: "gallery", contacts: "home", contact: "contacts", settings: "home" };
+  const TITLES = { map: "Mapa do retiro", home: "Início", messages: "Mensagens", chat: "", gallery: "Galeria", viewer: "Foto", contacts: "Contatos", contact: "", settings: "Configurações" };
+  const PARENT = { map: "home", messages: "home", chat: "messages", gallery: "home", viewer: "gallery", contacts: "home", contact: "contacts", settings: "home" };
 
   function phoneGo(screen, arg) {
     phone.screen = screen;
+    $("phoneScreen").scrollTop = 0;
     if (screen === "chat") { phone.chat = arg; delete S.unread[arg]; updateBadge(); }
     if (screen === "contact") phone.contact = arg;
     if (screen === "viewer") phone.view = arg;
     renderPhone();
   }
 
+  // Mensagens não lidas, mais as conversas já lidas que ainda esperam resposta
+  const badgeCount = () => Object.values(S.unread).reduce((a, b) => a + b, 0) + Object.keys(S.pending).filter((k) => !S.unread[k]).length;
+
+  // Relógio do celular segue a hora da história
+  function storyClock() {
+    const m = /(\d{1,2})h(\d{2})?/.exec(S.time);
+    if (m) return `${m[1].padStart(2, "0")}:${m[2] || "00"}`;
+    return { "Chegada · Tarde": "15:40", "Chegada · Fim de tarde": "16:30", "Chegada · Pôr do sol": "17:48", "Chegada · Noite": "20:30", "Chegada · Meia-noite": "00:00" }[S.time] || "23:59";
+  }
+
+  // Som ambiente e música do nó atual
+  function playScene() {
+    const h = +storyClock().slice(0, 2);
+    Ambience.scene(SCRIPT[S.node].bg, h >= 19 || h < 5, S.music);
+  }
+
   function updateBadge() {
-    const n = Object.values(S.unread).reduce((a, b) => a + b, 0) + Object.keys(S.pending).length;
+    const n = badgeCount();
     const b = $("phoneBadge");
     b.textContent = n; b.classList.toggle("hidden", !n);
     return n;
   }
 
   const img = (src, cls = "") => `<img class="${cls}" src="${src}" alt="" onerror="this.remove()">`;
-  const avatar = (k) => `<div class="avatar" style="--c:${CHARACTERS[k].color}">${CHARACTERS[k].initial}${img(ART.avatar(k))}</div>`;
+  const avatar = (k) => `<div class="avatar" style="--c:${CHARACTERS[k].color}">${CHARACTERS[k].initial}${CHARACTERS[k].hidden ? "" : img(ART.avatar(k))}</div>`;
   const photoTile = (id, cls = "") => { const p = PHOTOS[id]; return `<div class="ph ${cls}" style="background:${p.grad}" data-photo="${id}">${p.icon}${img(ART.photo(id), "art")}<div class="ph-cap">${esc(p.title)}</div></div>`; };
   const sceneUnlocked = (sc) => !!S.flags[sc.req.flag] && S.aff[sc.char] >= sc.req.aff;
+
+  // Os pontos são ilustrativos. As rotas e os requisitos vêm do roteiro.
+  const excursions = {
+    d1_afternoon: [
+      ["val", "Escalada", 19, 34], ["luna", "Lago", 52, 85],
+      ["isa", "Arquivo", 41, 44], ["mar", "Bar", 73, 58],
+      ["hel", "Adega", 45, 61], ["cam", "Cerca norte", 52, 22]
+    ],
+    d1_walk: [
+      ["val", "Trilha"], ["luna", "Chalé"], ["isa", "Escritório"],
+      ["mar", "Bar"], ["hel", "Varanda"], ["cam", "Ronda"], [null, "Voltar sozinho"]
+    ]
+  };
+  function canTravel(i) {
+    const node = SCRIPT[S.node];
+    return !replay && !typing && !S.queued?.goto && excursions[S.node]?.[i]
+      && node.choices[i] && test(node.choices[i].if);
+  }
+  function mapView() {
+    const night = S.node === "d1_walk";
+    const stops = excursions[S.node] || excursions.d1_afternoon;
+    const selected = phone.pin ?? Math.max(0, stops.findIndex((_, i) => canTravel(i)));
+    const [who, place] = stops[selected];
+    const available = canTravel(selected);
+    const prompt = replay ? "Revisita em andamento" : !excursions[S.node] ? "Visitas às 13h do Dia 1" :
+      typing ? "Aguarde o fim da fala" : night ? "Escolha sua companhia" : "Uma visita nesta tarde";
+    const markers = stops.map(([id, name, x, y], i) =>
+      `<button class="pin" data-pin="${i}" aria-pressed="${selected === i}"
+        aria-label="${name}${id ? ' · '+CHARACTERS[id].name : ''}"
+        style="${night ? '' : 'left:'+x+'%;top:'+y+'%'}">
+        ${id ? '<img alt="" src="'+ART.avatar(id)+'">' : '↗'}
+        ${night ? (id ? CHARACTERS[id].name : name) : ''}</button>`).join("");
+    return `<div class="atlas"><small>${prompt}</small>
+      <div class="${night ? 'companions' : 'grounds'}">${markers}</div>
+      <strong>${place}${who ? " · "+CHARACTERS[who].name : ""}</strong>
+      <p>${available ? esc(SCRIPT[S.node].choices[selected].text) :
+        night ? "A companhia depende das suas escolhas e da afinidade." : esc(SCRIPT.d1_afternoon.choices[selected].text)}</p>
+      <button class="btn" data-travel="${selected}" ${available ? "" : "disabled"}>
+        ${available ? (night ? "Confirmar volta" : "Visitar agora") : "Indisponível agora"}</button>
+      <button class="resume" data-resume="1">Voltar à história</button></div>`;
+  }
 
   function renderPhone() {
     const scr = $("phoneScreen");
     const s = phone.screen;
     $("phoneBack").classList.toggle("hidden", s === "home");
     $("phoneTitle").textContent = s === "chat" ? CHARACTERS[phone.chat].full : s === "contact" ? CHARACTERS[phone.contact].name : TITLES[s];
-    const d = new Date(); $("clock").textContent = `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    $("clock").textContent = storyClock();
     let h = "";
 
     if (s === "home") {
-      const unreadMsgs = Object.values(S.unread).reduce((a, b) => a + b, 0) + Object.keys(S.pending).length;
+      const unreadMsgs = badgeCount();
       const apps = [
         ["messages", "💬", "Mensagens", unreadMsgs],
         ["gallery", "🖼️", "Galeria", 0],
@@ -309,6 +446,9 @@
         apps.map(([id, ico, lbl, n]) => `<button class="app" data-go="${id}"><span class="ico">${ico}</span>${lbl}${n ? `<span class="badge">${n}</span>` : ""}</button>`).join("") + `</div>`;
     }
 
+    if (s === "home") h = `<button class="map-card" data-go="map">Mapa do retiro
+      <small>${!replay && excursions[S.node] ? "Escolher destino  →" : "Explorar Pinheiro Alto  →"}</small></button>` + h;
+    if (s === "map") h = mapView();
     if (s === "messages") {
       const ks = Object.keys(S.threads);
       if (!ks.length) h = `<p style="opacity:.6;padding:10px">Nenhuma conversa ainda.</p>`;
@@ -324,7 +464,8 @@
       const k = phone.chat;
       h = `<div class="chat">` + (S.threads[k] || []).map((m) =>
         `<div class="bubble ${m.from === "me" ? "me" : "them"}">${m.photo ? photoTile(m.photo, "thumb") : ""}${esc(m.text)}</div>`).join("") + `</div>`;
-      if (S.pending[k]) h += `<div class="replies">` + S.pending[k].map((o, i) => `<button data-reply="${i}">${esc(fmt(o.text))}</button>`).join("") + `</div>`;
+      if (S.pending[k] && replay) h += `<p class="replay-note">Termine de rever a cena para responder.</p>`;
+      else if (S.pending[k]) h += `<div class="replies">` + S.pending[k].map((o, i) => `<button data-reply="${i}">${esc(fmt(o.text))}</button>`).join("") + `</div>`;
     }
 
     if (s === "gallery") {
@@ -338,7 +479,7 @@
           const req = [];
           if (!S.flags[sc.req.flag]) req.push("Viva este momento na história");
           if (S.aff[sc.char] < sc.req.aff) req.push(`Afinidade ${sc.req.aff}+ com ${c.name} (agora ${S.aff[sc.char]})`);
-          return `<div class="scene ${ok ? "" : "locked"}" style="--c:${c.color}"><div class="thumbcg">${img(ART.cg(sc.id))}</div><div class="st">${ok ? "" : "🔒 "}${esc(sc.title)}${sc.adult ? '<span class="tag18">+18</span>' : ""}</div>
+          return `<div class="scene ${ok ? "" : "locked"}" style="--c:${c.color}"><div class="thumbcg">${ok ? img(ART.cg(sc.id)) : "◆"}</div><div class="st">${ok ? "" : "🔒 "}${esc(sc.title)}${sc.adult ? '<span class="tag18">+18</span>' : ""}</div>
             <div class="sr">${ok ? "Desbloqueada" : req.join(" · ")}</div>${ok ? `<button data-scene="${sc.id}">▶ Rever</button>` : ""}</div>`;
         }).join("");
       }
@@ -359,8 +500,13 @@
 
     if (s === "contact") {
       const k = phone.contact, c = CHARACTERS[k], v = S.aff[k], nl = nextLevel(v);
+      const meters = [["trust","Confiança","#80d9ca"],["attraction","Atração","#ff9da7"],["jealousy","Ciúmes","#ffc17e"]].map(([key,label,color]) => {
+        const value = S.bonds[k][key];
+        return `<div class="lvl"><span>${label}</span><span>${value}/100</span></div><div class="bar" style="--c:${color}"><div style="width:${value}%"></div></div>`;
+      }).join("");
       h = `<div class="contact-card" style="--c:${c.color}">${avatar(k)}<h3>${c.full}</h3><div class="role">${c.age} anos · ${c.role}</div>
         <div class="bar"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label} (${v})</span><span>${nl ? `Próximo: ${nl.label} em ${nl.min}` : "Máximo"}</span></div>
+        <div class="bonds">${meters}</div>
         <div class="facts"><p>${c.bio}</p><p style="margin-top:8px"><b>Gosta:</b> ${c.likes}</p><p><b>Não gosta:</b> ${c.dislikes}</p></div></div>`;
     }
 
@@ -373,6 +519,7 @@
       }).join("");
       const seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button data-set="${key}" data-val="${v}" class="${String(settings[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</div>`;
       h = `<div class="set-row"><label>Volume <span>${settings.volume}%</span></label><input type="range" min="0" max="100" value="${settings.volume}" data-range="volume"></div>
+        <div class="set-row"><label>Ambiente e música <span>${settings.ambient}%</span></label><input type="range" min="0" max="100" value="${settings.ambient}" data-range="ambient"></div>
         <div class="set-row"><label>Velocidade do texto <span>${settings.speed >= 100 ? "Instantâneo" : settings.speed}</span></label><input type="range" min="5" max="100" value="${settings.speed}" data-range="speed"></div>
         <div class="set-row"><label>Opacidade da caixa de diálogo <span>${settings.dlgAlpha}%</span></label><input type="range" min="30" max="100" value="${settings.dlgAlpha}" data-range="dlgAlpha"></div>
         <div class="set-row"><label>Som de digitação</label>${seg("sfx", [[true, "Ligado"], [false, "Desligado"]])}</div>
@@ -387,10 +534,19 @@
 
   // Cliques dentro do celular (delegação)
   $("phoneScreen").addEventListener("click", (e) => {
-    const t = e.target.closest("[data-go],[data-chat],[data-reply],[data-tab],[data-photo],[data-scene],[data-contact],[data-save],[data-load],[data-set],[data-title]");
+    const t = e.target.closest("[data-pin],[data-travel],[data-resume],[data-go],[data-chat],[data-reply],[data-tab],[data-photo],[data-scene],[data-contact],[data-save],[data-load],[data-set],[data-title]");
     if (!t) return;
     const d = t.dataset;
-    if (d.go) { sfxClick(); phoneGo(d.go); }
+    if (d.pin !== undefined) { phone.pin = +d.pin; renderPhone(); }
+    else if (d.resume) closePhone();
+    else if (d.travel !== undefined) {
+      const i = +d.travel;
+      if (!canTravel(i)) return;
+      closePhone();
+      phone.screen = "home";
+      choose(SCRIPT[S.node].choices[i]);
+    }
+    else if (d.go) { sfxClick(); phoneGo(d.go); }
     else if (d.chat) { sfxClick(); phoneGo("chat", d.chat); }
     else if (d.reply !== undefined) reply(phone.chat, S.pending[phone.chat][+d.reply]);
     else if (d.tab) { phone.tab = d.tab; renderPhone(); }
@@ -406,6 +562,7 @@
     const k = e.target.dataset.range;
     if (!k) return;
     settings[k] = +e.target.value; applySettings();
+    if (k === "volume" || k === "ambient") playScene();
     e.target.previousElementSibling.querySelector("span").textContent =
       k === "speed" ? (settings.speed >= 100 ? "Instantâneo" : settings.speed) : settings[k] + "%";
   });
@@ -420,13 +577,18 @@
     game.classList.toggle("phone-left", settings.side === "left");
     game.classList.toggle("phone-right", settings.side !== "left");
     game.style.setProperty("--dlg-alpha", settings.dlgAlpha / 100);
+    Ambience.setLevel(1.4 * settings.volume * settings.ambient / 10000);
     saveSettings();
   }
 
   /* ---------- Revisitar cena (Galeria) ---------- */
   function startReplay(sc) {
     sfxClick();
+    clearTimeout(replyTimer);
+    // Trocar de cena no meio de uma revisita mantém o progresso original guardado
+    if (replay) S = JSON.parse(replay.snapshot);
     replay = { snapshot: JSON.stringify(S), scene: sc };
+    S.music = null;
     closePhone();
     toast(CHARACTERS[sc.char], `Revendo: ${sc.title}`);
     goto(sc.start);
@@ -435,6 +597,8 @@
     S = JSON.parse(replay.snapshot);
     replay = null;
     goto(S.node, true);
+    updateBadge();
+    if (S.queued) return flushQueued();
     openPhone(); phone.tab = "scenes"; phoneGo("gallery");
   }
 
@@ -451,8 +615,10 @@
     const loaded = JSON.parse(raw).state;
     S = Object.assign(newState(), loaded);
     S.aff = Object.assign(newState().aff, loaded.aff); // saves antigos não têm personagens novas
+    clearTimeout(replyTimer);
     replay = null; hideTitle(); updateBadge();
     goto(S.node, true);
+    flushQueued();
     toast(null, n === "auto" ? "Progresso retomado." : `Slot ${n} carregado.`);
     renderPhone();
   }
@@ -461,7 +627,7 @@
   let toastTimer = null;
   function toast(char, text) {
     const t = $("toast");
-    t.innerHTML = (char ? `<div class="avatar" style="--c:${char.color};width:28px;height:28px;font-size:13px">${char.initial}${img(ART.avatar(Object.keys(CHARACTERS).find((x) => CHARACTERS[x] === char)))}</div>` : "") +
+    t.innerHTML = (char ? `<div class="avatar" style="--c:${char.color};width:28px;height:28px;font-size:13px">${char.initial}${char.hidden ? "" : img(ART.avatar(Object.keys(CHARACTERS).find((x) => CHARACTERS[x] === char)))}</div>` : "") +
       `<div>${char ? `<b>${esc(char.name)}</b><br>` : ""}${esc(text)}</div>`;
     t.classList.remove("hidden"); t.style.animation = "none"; void t.offsetWidth; t.style.animation = "";
     t.onclick = () => { t.classList.add("hidden"); if (char) { openPhone(); const k = Object.keys(CHARACTERS).find((x) => CHARACTERS[x] === char); if (S.threads[k]) phoneGo("chat", k); } };
@@ -470,15 +636,26 @@
 
   /* ---------- Tela de título ---------- */
   function showTitle() {
-    clearInterval(typing); typing = null; replay = null;
+    clearInterval(typing); typing = null; replay = null; clearTimeout(replyTimer);
+    clearTimeout(toastTimer);
+    $("toast").classList.add("hidden");
+    $("toast").onclick = null;
+    closePhone();
+    phone.screen = "home";
+    phone.tab = "photos";
+    $("phoneScreen").scrollTop = 0;
+    Ambience.scene(null);
     $("title").classList.remove("hidden");
-    $("btnContinue").disabled = !($("ageCheck").checked && localStorage.getItem(SAVE_KEY + "auto"));
+    updateTitleButtons();
   }
   function hideTitle() { $("title").classList.add("hidden"); }
-  $("ageCheck").onchange = () => {
+  function updateTitleButtons() {
     $("btnNew").disabled = !$("ageCheck").checked;
     $("btnContinue").disabled = !($("ageCheck").checked && localStorage.getItem(SAVE_KEY + "auto"));
-  };
+  }
+  $("ageCheck").onchange = updateTitleButtons;
+  // Ao recarregar a página, o navegador pode restaurar a caixa marcada sem avisar
+  window.addEventListener("pageshow", updateTitleButtons);
   $("btnNew").onclick = () => {
     S = newState(); replay = null; hideTitle(); updateBadge();
     phone.screen = "home"; game.classList.add("phone-closed");
@@ -495,8 +672,9 @@
     if (!$("title").classList.contains("hidden")) return;
     if (e.target.tagName === "INPUT") return;
     if (e.key === "c" || e.key === "C") return togglePhone();
+    if (phoneIsOpen() && phone.screen === "map" && e.key !== "Escape") return;
     if (e.key === " " || e.key === "Enter") { e.preventDefault(); return advance(); }
-    if (/^[1-9]$/.test(e.key)) { const b = $("choices").children[+e.key - 1]; if (b) b.click(); }
+    if (/^[1-9]$/.test(e.key)) { const b = $("choices").querySelectorAll("button:not(.map-link)")[+e.key - 1]; if (b) b.click(); }
     if (e.key === "Escape" && phoneIsOpen() && phone.screen !== "home") phoneGo(PARENT[phone.screen] || "home");
   });
 

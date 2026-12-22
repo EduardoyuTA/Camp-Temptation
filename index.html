@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="game" class="phone-right">
+<div id="game" class="phone-right phone-closed">
 
   <!-- Cena -->
   <div id="stage">
@@ -30,7 +30,7 @@
   <div id="choices"></div>
 
   <!-- Celular -->
-  <button id="phoneToggle" title="Celular (C)">📱<span class="badge hidden" id="phoneBadge"></span></button>
+  <button id="phoneToggle" aria-label="Celular" title="Celular (C)">📱<span class="badge hidden" id="phoneBadge"></span></button>
   <div id="phone" class="open">
     <div class="phone-frame">
       <div class="phone-status"><span id="clock">21:04</span><span>PinheiroAlto ▲ 🔋</span></div>
@@ -45,19 +45,22 @@
   <!-- Tela de título -->
   <div id="title" class="overlay">
     <div class="title-box">
+      <div class="retreat"><svg viewBox="0 0 64 38" width="58" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="41" cy="10" r="7"/><path d="M2 29 23 5 43 29M34 19 45 13 62 29M15 15l6 1 3-4 6 4M6 31h52M18 35h28"/></svg>Retiro Pinheiro Alto</div>
       <h1>Camp<br><span>Temptation</span></h1>
-      <p class="sub">Protótipo jogável · Prólogo</p>
-      <label class="age"><input type="checkbox" id="ageCheck"> Tenho 18 anos ou mais e quero ver conteúdo adulto.</label>
+      <p class="sub">Sete dias na serra. Um segredo no fundo do lago.</p>
+      <label class="age"><input type="checkbox" id="ageCheck"> Tenho 18 anos ou mais e aceito ver conteúdo adulto.</label>
       <p class="fine">Todas as personagens são adultas (21 anos ou mais).</p>
-      <button id="btnNew" disabled>Novo jogo</button>
+      <button id="btnNew" disabled>Novo jogo <span aria-hidden="true">→</span></button>
       <button id="btnContinue" disabled>Continuar</button>
-      <p class="keys">Espaço / clique: avançar · C: celular · 1–3: escolhas</p>
+      <p class="keys">Prólogo &nbsp; ◆ &nbsp; Dia 1 &nbsp; · &nbsp; Versão de demonstração</p>
     </div>
   </div>
 </div>
 
 <script src="story.js"></script>
 <script src="day1.js"></script>
+<script src="audio.js"></script>
+<script src="relationships.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
