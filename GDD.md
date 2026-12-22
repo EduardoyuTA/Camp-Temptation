@@ -97,7 +97,7 @@ O primeiro dia inteiro no retiro, depois da chegada. Arquivo: `day1.js`.
 **Fluxo:**
 1. **Manhã:** quem aceitou a orientação da Camila vai até o círculo de pedras com ela. Quem recusou encontra as pegadas na varanda e cruza com a Val. A Luna manda a foto do lago, com resposta de escolha.
 2. **Café:** Helena anuncia a Noite das Lendas e a regra da cerca norte. O jogador escolhe a mesa: Luna, instrutores, Isabela ou Marina.
-3. **Tarde livre:** escalada com a Val, ensaio com a Luna, arquivo com a Isabela ou bar com a Marina.
+3. **Tarde livre:** escalada com a Val, ensaio com a Luna, arquivo com a Isabela, bar com a Marina, adega com a Helena (falta a safra de 1987 e ela deixa escapar que já usou avental ali) ou ronda até a cerca norte com a Camila (os fios foram cortados por dentro).
 4. **Noite das Lendas:** Camila, Val e Helena contam suas histórias. Luzes azuis aparecem na crista, alguém grita no lago e há pegadas de mulher saindo da água. Luna fotografa uma mulher de branco.
 5. **Volta ao chalé:** o jogador escolhe quem o acompanha. A opção só aparece com afinidade ou flag suficiente, e voltar sozinho leva às ruínas do Chalé 13. Cada uma das 6 noites vira uma cena na Galeria.
 6. **Madrugada:** um número desconhecido manda mensagem e alguém bate 12 vezes na porta. "Falta uma."
