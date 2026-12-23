@@ -50,13 +50,16 @@
   const level = (v) => AFFINITY_LEVELS.filter((l) => v >= l.min).pop();
   const nextLevel = (v) => AFFINITY_LEVELS.find((l) => l.min > v);
 
-  // Condição: { flag: "x" } | { notFlag: "x" } | { aff: { val: 20 } } | { any: [cond, ...] }
+  // Condição: flag, notFlag, aff, trust, attraction, jealousy, any e not (formato em story.js)
   function test(cond) {
     if (!cond) return true;
-    if (cond.any) return cond.any.some(test);
+    if (cond.any && !cond.any.some(test)) return false;
+    if (cond.not && test(cond.not)) return false;
     if (cond.flag && !S.flags[cond.flag]) return false;
     if (cond.notFlag && S.flags[cond.notFlag]) return false;
     if (cond.aff) for (const [k, v] of Object.entries(cond.aff)) if ((S.aff[k] || 0) < v) return false;
+    for (const bond of ["trust", "attraction", "jealousy"])
+      for (const [k, v] of Object.entries(cond[bond] || {})) if (S.bonds[k][bond] < v) return false;
     return true;
   }
 
@@ -64,7 +67,7 @@
   const nodeText = (node) => ((node.alt || []).find((a) => test(a.if)) || node).text;
 
   function addAff(map) {
-    if (!map) return;
+    if (!map || replay) return; // na revisita nada conta para a partida
     for (const [k, d] of Object.entries(map)) {
       const before = level(S.aff[k]).label;
       S.aff[k] = clamp(S.aff[k] + d);
@@ -82,6 +85,10 @@
     const node = SCRIPT[id];
     if (!node) return console.warn("Nó inexistente:", id);
     S.node = id;
+    if (!restore && !replay) {
+      const sc = SCENES.find((x) => x.start === id);
+      if (sc) S.sceneStart = { id: sc.id, context: sceneContext(S) };
+    }
     if (!restore && !replay && id === "d1_end" && S.followUp) {
       const k = S.followUp;
       S.followUp = null;
@@ -200,7 +207,7 @@
     }
     list.filter((c) => test(c.if)).forEach((c, i) => {
       const b = document.createElement("button");
-      b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}`;
+      b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}${c.if?.trust ? '<span class="bond-tag">Confiança</span>' : c.if?.attraction ? '<span class="bond-tag">Atração</span>' : ""}`;
       b.onclick = (e) => { e.stopPropagation(); choose(c); };
       box.appendChild(b);
     });
@@ -222,6 +229,9 @@
     if (S.node === "d1_afternoon") {
       S.afternoon = excursions.d1_afternoon[i][0];
       adjustBond(S.afternoon, 2, 7);
+      // Quem passou a noite da Chegada comigo sente se a tarde for de outra
+      const last = Object.keys(RELATIONS).find((k) => S.flags["seen_night_" + k]);
+      if (last && last !== S.afternoon && S.bonds[last].attraction >= 10) adjustBond(last, 0, 0, 12);
     }
     if (S.node !== "d1_walk") return;
     const k = excursions.d1_walk[i][0], prev = S.afternoon;
@@ -389,15 +399,27 @@
   const collectionKey = "campTemptation.collection";
   const collection = new Set(JSON.parse(localStorage.getItem(collectionKey) || "[]"));
 
+  // O que muda as falas de uma cena. Fica guardado por cena, para a Galeria
+  // repetir a partida em que ela foi vivida e não a partida atual.
+  const memoryKey = "campTemptation.sceneMemory";
+  const sceneMemory = JSON.parse(localStorage.getItem(memoryKey) || "{}");
+  const sceneContext = ({ name, flags, aff, bonds }) =>
+    JSON.parse(JSON.stringify({ name, flags, aff, bonds: bonds || newState().bonds }));
+
   function collectDiscoveries(state) {
     const before = collection.size;
     for (const id of state.photos) if (PHOTOS[id]) collection.add(id);
     for (const sc of SCENES) {
-      const night = state.flags["seen_d1_" + sc.char] &&
-        !["d1n_" + sc.char + "_1", "d1n_" + sc.char + "_2"].includes(state.node);
-      const event = state.flags[sc.req.flag] && state.aff[sc.char] >= sc.req.aff;
-      if (sc.adult ? night || event : sc.id.startsWith("sc_d1_") ? night : event) {
-        collection.add(sc.id);
+      // Saves antigos marcavam a noite do Dia 1 já na entrada
+      const entering = ["d1n_" + sc.char + "_1", "d1n_" + sc.char + "_2"].includes(state.node);
+      if (!state.flags[sc.req] || (sc.req.startsWith("seen_d1_") && entering)) continue;
+      collection.add(sc.id);
+      if (sc.adult) continue;
+      const start = state.sceneStart?.id === sc.id ? state.sceneStart.context : null;
+      const finishing = start && SCRIPT[state.node]?.endScene;
+      if (finishing || !sceneMemory[sc.id]) {
+        sceneMemory[sc.id] = start || sceneContext(state);
+        localStorage.setItem(memoryKey, JSON.stringify(sceneMemory));
       }
     }
     if (collection.size !== before) localStorage.setItem(collectionKey, JSON.stringify([...collection]));
@@ -471,7 +493,7 @@
       <div class="${night ? 'companions' : 'grounds'}">${markers}</div>
       <strong>${place}${who ? " · "+CHARACTERS[who].name : ""}</strong>
       <p>${available ? esc(SCRIPT[S.node].choices[selected].text) :
-        night ? "A companhia depende das suas escolhas e da afinidade." : esc(SCRIPT.d1_afternoon.choices[selected].text)}</p>
+        night ? "A companhia depende das suas escolhas, da afinidade e do ciúme." : esc(SCRIPT.d1_afternoon.choices[selected].text)}</p>
       <button class="btn" data-travel="${selected}" ${available ? "" : "disabled"}>
         ${available ? (night ? "Confirmar volta" : "Visitar agora") : "Indisponível agora"}</button>
       <button class="resume" data-resume="1">Voltar à história</button></div>`;
@@ -537,8 +559,7 @@
           const ok = sceneUnlocked(sc);
           const name = CHARACTERS[sc.char].name;
           const title = sc.adult ? name : sc.title;
-          const hint = sc.adult ? "Conclua o encontro noturno do Dia 1 ou alcance 85 de afinidade após o evento da Chegada." :
-            sc.id.startsWith("sc_d1_") ? "Conclua a noite com " + name + "." : "Encontre " + name + " na noite da chegada.";
+          const hint = sc.req.startsWith("seen_d1_") ? "Conclua a noite do Dia 1 com " + name + "." : "Encontre " + name + " na noite da chegada.";
           const art = sc.adult ? avatar(sc.char) : ok ? img(ART.cg(sc.id)) : "◇";
           return `<div class="scene ${ok ? "" : "locked"}">
             <div class="thumbcg">${art}</div>
@@ -569,8 +590,8 @@
         return `<div class="lvl"><span>${label}</span><span>${value}/100</span></div><div class="bar" style="--c:${color}"><div style="width:${value}%"></div></div>`;
       }).join("");
       h = `<div class="contact-card" style="--c:${c.color}">${avatar(k)}<h3>${c.full}</h3><div class="role">${c.age} anos · ${c.role}</div>
-        <div class="bar"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label} (${v})</span><span>${nl ? `Próximo: ${nl.label} em ${nl.min}` : "Máximo"}</span></div>
-        <div class="bonds">${meters}</div>
+        <div class="bar"><div style="width:${v}%"></div></div><div class="lvl"><span>${level(v).label} (${v})</span><span>${nl ? `Próximo: ${nl.label} em ${nl.min}${nl.day ? ` (a partir do Dia ${nl.day})` : ""}` : "Máximo"}</span></div>
+        <div class="bonds">${meters}<p>Confiança e atração abrem escolhas novas. Ciúme alto pode fechar outras.</p></div>
         <div class="facts"><p>${c.bio}</p><p style="margin-top:8px"><b>Gosta:</b> ${c.likes}</p><p><b>Não gosta:</b> ${c.dislikes}</p></div></div>`;
     }
 
@@ -654,6 +675,9 @@
     // Trocar de cena no meio de uma revisita mantém o progresso original guardado
     if (replay) S = JSON.parse(replay.snapshot);
     replay = { snapshot: JSON.stringify(S), scene: sc };
+    // Sem registro da partida original, usa as falas neutras
+    const { flags, aff, bonds } = newState();
+    Object.assign(S, { name: S.name, flags, aff, bonds }, structuredClone(sceneMemory[sc.id] || {}));
     S.queued = null;
     S.music = null;
     closePhone();
@@ -751,7 +775,7 @@
   for (const slot of ["auto", 1, 2, 3]) {
     try {
       const save = JSON.parse(localStorage.getItem(SAVE_KEY + slot));
-      if (save?.state) collectDiscoveries(save.state);
+      if (save?.state) collectDiscoveries(Object.assign(newState(), save.state));
     } catch (error) {
       console.warn("Falha ao ler a coleção do slot", slot, error);
     }
