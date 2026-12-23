@@ -52,6 +52,15 @@ Cerca de 1080×1080.
 - `assets/photos/p_val_burn.jpg`: Marca queimada na rocha (Val) ✅
 - `assets/photos/p_cam_tracks.jpg`: Pegadas na clareira (Camila) ✅
 
+Dia 2 (faltam):
+- `assets/photos/p_val_lantern.jpg`: lanterna antiga de vidro azul no capim, com etiqueta PRADO no cabo
+- `assets/photos/p_luna_watch.jpg`: ampliação granulada em preto e branco de um pulso fino com relógio de homem marcando 21h40 e a barra de um vestido branco
+- `assets/photos/p_isa_deed.jpg`: escritura antiga, ESCRITURA DA ENCOSTA NORTE, PROPRIETÁRIA: ADÈLE MOREAU, com contrato sem assinatura preso por clipe
+- `assets/photos/p_mar_ramal.jpg`: papel amarelado LISTA DE RAMAIS ao lado de um telefone de disco, última linha CHALÉ 13
+- `assets/photos/p_hel_key.jpg`: quadro de chaves da adega com um gancho vazio
+- `assets/photos/p_cam_wire.jpg`: três fios de arame arrebentados e dobrados na neblina
+- `assets/photos/p_anon_door.jpg`: porta aberta do chalé 7 vista da varanda, homem ajoelhado de costas, luz azul
+
 ## Ilustrações de cena (CG): `assets/cg/<id>.jpg`
 1920×1080. Aparecem em tela cheia no fim de cada cena especial e servem de miniatura na Galeria.
 - `assets/cg/sc_val_fire.jpg`: Fogueira no mirante ✅
@@ -70,3 +79,11 @@ Cerca de 1080×1080.
 - `assets/cg/sc_d1_mar.jpg`: Dia 1 · Uma dose para o Saci ✅
 - `assets/cg/sc_d1_hel.jpg`: Dia 1 · A varanda da diretora ✅
 - `assets/cg/sc_d1_cam.jpg`: Dia 1 · Ronda noturna ✅
+
+Dia 2 (faltam). Todas com roupa e sem nudez. Enquanto não existirem, ficam o cenário e a personagem:
+- `assets/cg/sc_d2_val.jpg`: mirante com fogueira pequena, Val com a cabeça no ombro dele e a perna direita esticada; luz azul comprida na mata lá embaixo
+- `assets/cg/sc_d2_luna.jpg`: Luna com o rosto no peito dele embaixo da figueira, brasas acesas, câmera no chão com a lente para baixo
+- `assets/cg/sc_d2_isa.jpg`: Isabela dormindo no sofá do escritório, cabelo solto, botas com barro em cima da prancheta, mapa na parede com um 13 à caneta
+- `assets/cg/sc_d2_mar.jpg`: Marina atendendo um telefone de disco com o fio cortado, três garrafas com nó no gargalo no balcão
+- `assets/cg/sc_d2_hel.jpg`: Helena na varanda, de noite, com o relógio de pulso perto do ouvido dele, garrafa de 1987 na mesa
+- `assets/cg/sc_d2_cam.jpg`: Camila e ele debaixo de um cobertor no píer, rádio entre os dois, lago liso com neblina

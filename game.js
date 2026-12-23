@@ -89,23 +89,22 @@
       const sc = SCENES.find((x) => x.start === id);
       if (sc) S.sceneStart = { id: sc.id, context: sceneContext(S) };
     }
-    if (!restore && !replay && id === "d1_end" && S.followUp) {
-      const k = S.followUp;
+    if (!restore && !replay && /^d\d_end$/.test(id) && S.followUp) {
+      const k = S.followUp, lines = dayLines(k, id);
       S.followUp = null;
-      runAction({msg:k, text:S.bonds[k].trust >= 13 ? RELATIONS[k].close : RELATIONS[k].warm});
+      runAction({msg:k, text:S.bonds[k].trust >= 13 ? lines.close : lines.warm});
     }
     waitingInput = false;
     if (node.bg) $("bg").style.background = (node.bg === "black" ? "" : `url("${ART.bg(node.bg)}") center/cover no-repeat, `) + BACKGROUNDS[node.bg];
 
-    // Ilustração de tela cheia (CG)
-    const cg = $("cg");
+    // Ilustração de tela cheia (CG). Enquanto o arquivo não existir, ficam o cenário e a personagem
+    const cg = $("cg"), cgImg = $("cgImg");
+    cg.classList.add("hidden");
+    cgImg.onload = cgImg.onerror = null;
     if (node.cg) {
-      cg.querySelector(".cg-ph").textContent = `Ilustração: assets/cg/${node.cg}.jpg`;
-      const img = $("cgImg"); img.style.display = "";
-      img.onerror = () => { img.style.display = "none"; };
-      img.src = ART.cg(node.cg);
-      cg.classList.remove("hidden");
-    } else cg.classList.add("hidden");
+      cgImg.onload = () => cg.classList.remove("hidden");
+      cgImg.src = ART.cg(node.cg);
+    }
     if (node.time) { S.time = node.time; }
     $("timeTag").textContent = S.time;
     $("clock").textContent = storyClock();
@@ -220,26 +219,29 @@
     b.jealousy = clamp(b.jealousy + jealousy);
   }
 
+  // Mensagens de ciúme e de boa-noite: as do dia em que o nó está, ou as do Dia 1
+  const dayLines = (k, id) => RELATIONS[k][id.slice(0, 2)] || RELATIONS[k];
+
   function relationshipChoice(c) {
     const i = SCRIPT[S.node].choices.indexOf(c);
     for (const [k, data] of Object.entries(RELATIONS)) {
       const delta = data.choices[S.node]?.[i];
       if (delta) adjustBond(k, ...delta);
     }
-    if (S.node === "d1_afternoon") {
-      S.afternoon = excursions.d1_afternoon[i][0];
-      adjustBond(S.afternoon, 2, 7);
-      // Quem passou a noite da Chegada comigo sente se a tarde for de outra
-      const last = Object.keys(RELATIONS).find((k) => S.flags["seen_night_" + k]);
+    if (lastNight[S.node]) {
+      S.afternoon = excursions[S.node][i][0];
+      adjustBond(S.afternoon, 2, 7, S.node === "d1_afternoon" ? 0 : -6); // a visita também acalma mágoa antiga
+      // Quem passou a noite anterior comigo sente se a tarde for de outra
+      const last = Object.keys(RELATIONS).find((k) => S.flags[lastNight[S.node] + k]);
       if (last && last !== S.afternoon && S.bonds[last].attraction >= 10) adjustBond(last, 0, 0, 12);
     }
-    if (S.node !== "d1_walk") return;
-    const k = excursions.d1_walk[i][0], prev = S.afternoon;
+    if (!isWalk(S.node)) return;
+    const k = excursions[S.node][i][0], prev = S.afternoon;
     if (!k) return;
     adjustBond(k, 3, 8, -5);
     if (prev && prev !== k && S.bonds[prev].attraction >= 10) {
       adjustBond(prev, 0, 0, 12);
-      runAction({msg:prev, text:RELATIONS[prev].jealous});
+      runAction({msg:prev, text:dayLines(prev, S.node).jealous});
       if (!S.pending[prev]) runAction({replies:{char:prev, options:[
         {text:"Gostei da nossa tarde. Vamos conversar amanhã?", answer:"Vamos. Obrigada por falar comigo.", bond:[5,2,-10]},
         {text:"Gosto da sua companhia, mas prefiro manter a amizade.", answer:"Entendi. Obrigada pela sinceridade.", bond:[4,-8,-12]}
@@ -468,20 +470,33 @@
     d1_walk: [
       ["val", "Trilha"], ["luna", "Chalé"], ["isa", "Escritório"],
       ["mar", "Bar"], ["hel", "Varanda"], ["cam", "Ronda"], [null, "Voltar sozinho"]
+    ],
+    d2_afternoon: [
+      ["val", "Crista", 19, 34], ["luna", "Laboratório", 28, 66],
+      ["isa", "Arquivo", 41, 44], ["mar", "Bar", 73, 58],
+      ["hel", "Adega", 45, 61], ["cam", "Cerca norte", 52, 22]
+    ],
+    d2_walk: [
+      ["val", "Mirante"], ["luna", "Figueira"], ["isa", "Escritório"],
+      ["mar", "Bar"], ["hel", "Varanda"], ["cam", "Píer"], [null, "Voltar sozinho"]
     ]
   };
+  const isWalk = (id) => /^d\d_walk$/.test(id);
+  // Tarde livre -> flag da noite anterior (o ciúme compara as duas)
+  const lastNight = { d1_afternoon: "seen_night_", d2_afternoon: "seen_d1_" };
   function canTravel(i) {
     const node = SCRIPT[S.node];
     return !replay && !typing && !S.queued?.goto && excursions[S.node]?.[i]
       && node.choices[i] && test(node.choices[i].if);
   }
   function mapView() {
-    const night = S.node === "d1_walk";
-    const stops = excursions[S.node] || excursions.d1_afternoon;
+    const night = isWalk(S.node);
+    const day = S.node.startsWith("d2") ? 2 : 1, visits = `d${day}_afternoon`;
+    const stops = excursions[S.node] || excursions[visits];
     const selected = phone.pin ?? Math.max(0, stops.findIndex((_, i) => canTravel(i)));
     const [who, place] = stops[selected];
     const available = canTravel(selected);
-    const prompt = replay ? "Revisita em andamento" : !excursions[S.node] ? "Visitas às 13h do Dia 1" :
+    const prompt = replay ? "Revisita em andamento" : !excursions[S.node] ? `Visitas às 13h do Dia ${day}` :
       typing ? "Aguarde o fim da fala" : night ? "Escolha sua companhia" : "Uma visita nesta tarde";
     const markers = stops.map(([id, name, x, y], i) =>
       `<button class="pin" data-pin="${i}" aria-pressed="${selected === i}"
@@ -493,7 +508,7 @@
       <div class="${night ? 'companions' : 'grounds'}">${markers}</div>
       <strong>${place}${who ? " · "+CHARACTERS[who].name : ""}</strong>
       <p>${available ? esc(SCRIPT[S.node].choices[selected].text) :
-        night ? "A companhia depende das suas escolhas, da afinidade e do ciúme." : esc(SCRIPT.d1_afternoon.choices[selected].text)}</p>
+        night ? "A companhia depende das suas escolhas, da afinidade e do ciúme." : esc(SCRIPT[visits].choices[selected].text)}</p>
       <button class="btn" data-travel="${selected}" ${available ? "" : "disabled"}>
         ${available ? (night ? "Confirmar volta" : "Visitar agora") : "Indisponível agora"}</button>
       <button class="resume" data-resume="1">Voltar à história</button></div>`;
@@ -559,8 +574,9 @@
           const ok = sceneUnlocked(sc);
           const name = CHARACTERS[sc.char].name;
           const title = sc.adult ? name : sc.title;
-          const hint = sc.req.startsWith("seen_d1_") ? "Conclua a noite do Dia 1 com " + name + "." : "Encontre " + name + " na noite da chegada.";
-          const art = sc.adult ? avatar(sc.char) : ok ? img(ART.cg(sc.id)) : "◇";
+          const day = /^seen_d(\d)_/.exec(sc.req)?.[1];
+          const hint = day ? `Conclua a noite do Dia ${day} com ${name}.` : "Encontre " + name + " na noite da chegada.";
+          const art = sc.adult ? avatar(sc.char) : ok ? `<img src="${ART.cg(sc.id)}" alt="" onerror="this.replaceWith('◇')">` : "◇";
           return `<div class="scene ${ok ? "" : "locked"}">
             <div class="thumbcg">${art}</div>
             <div><div class="st">${esc(title)}${sc.adult ? ' <span class="tag18">+18</span>' : ""}</div>

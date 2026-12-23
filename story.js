@@ -54,9 +54,10 @@ const AFFINITY_LEVELS = [
 ];
 
 /* Limites dos vínculos (0 a 100) usados nas condições do roteiro.
-   trust e attraction abrem escolhas; hurt abre a conversa sobre ciúme;
+   trust e attraction abrem escolhas no Dia 1; deepTrust e deepAttraction,
+   no Dia 2 (quem seguiu a personagem nos dois dias chega lá); hurt abre a conversa sobre ciúme;
    refuse faz a personagem recusar companhia. */
-const BOND = { trust: 15, attraction: 20, hurt: 10, refuse: 18 };
+const BOND = { trust: 15, attraction: 20, deepTrust: 28, deepAttraction: 32, hurt: 10, refuse: 18 };
 
 /* ---------------------------------------------------------
    ARTE
