@@ -306,3 +306,7 @@ button:focus-visible,input:focus-visible { outline:3px solid #ffdfac; outline-of
 @media(max-width:820px) {
   #game:not(.phone-closed) #toast { top:4px; left:10px; right:74px; max-width:none; max-height:64px; overflow:hidden; pointer-events:none; }
 }
+
+/* Reação às escolhas */
+#mood { position:absolute; top:-15px; right:24px; padding:4px 13px; border-radius:14px; font-size:13px; color:#ffe1ba; background:#0b1524; border:1px solid var(--amber); pointer-events:none; animation:drop .3s; }
+.mood-note { align-self:flex-end; margin-top:-4px; font-size:12px; color:var(--amber); }

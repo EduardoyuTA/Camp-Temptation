@@ -41,7 +41,7 @@
   let replay = null; // { snapshot } quando revendo uma cena pela Galeria
 
   const settings = Object.assign(
-    { volume: 60, ambient: 70, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
+    { volume: 60, ambient: 70, sfx: true, mood: true, speed: 35, side: "right", dlgAlpha: 82 },
     JSON.parse(storage.getItem(SETTINGS_KEY) || "{}")
   );
   const saveSettings = () => storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
@@ -277,7 +277,36 @@
     if (b.trust >= 13 || b.attraction >= 15) S.followUp = k;
   }
 
+  /* ---------- Reação às escolhas ----------
+     Soma afinidade, confiança e atração da escolha. Mudanças pequenas não geram aviso. */
+  const MOOD_MIN = 5;
+  function moodText(aff = {}, bonds = {}) {
+    const liked = [], disliked = [];
+    for (const k of Object.keys(RELATIONS)) {
+      const [trust = 0, attraction = 0] = bonds[k] || [];
+      const total = (aff[k] || 0) + trust + attraction;
+      if (total >= MOOD_MIN) liked.push(CHARACTERS[k].name);
+      else if (total < 0) disliked.push(CHARACTERS[k].name);
+    }
+    const line = (names, one, many) => names.length ? `${new Intl.ListFormat("pt-BR").format(names)} ${names.length > 1 ? many : one} disso` : "";
+    return [line(liked, "gostou", "gostaram"), line(disliked, "não gostou", "não gostaram")].filter(Boolean).join(" · ");
+  }
+  let moodTimer = null;
+  function showMood(text) {
+    const el = $("mood");
+    clearTimeout(moodTimer);
+    el.textContent = text;
+    el.classList.toggle("hidden", !text);
+    if (text) moodTimer = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+  function choiceMood(c) {
+    if (replay || !settings.mood) return "";
+    const i = SCRIPT[S.node].choices.indexOf(c);
+    return moodText(c.aff, Object.fromEntries(Object.entries(RELATIONS).map(([k, r]) => [k, r.choices[S.node]?.[i]])));
+  }
+
   function choose(c) {
+    showMood(choiceMood(c));
     if (!replay) relationshipChoice(c);
     sfxClick();
     $("choices").innerHTML = "";
@@ -343,7 +372,8 @@
     flushQueued(); // resposta anterior ainda a caminho
     sfxClick();
     delete S.pending[char];
-    S.threads[char].push({ from: "me", text: fmt(opt.text) });
+    const mood = replay ? "" : moodText(opt.aff, { [char]: opt.bond });
+    S.threads[char].push({ from: "me", text: fmt(opt.text), mood });
     if (!replay && opt.goto) adjustBond(char, 1, 5);
     if (!replay && opt.bond) adjustBond(char, ...opt.bond);
     addAff(opt.aff);
@@ -580,7 +610,7 @@
     if (s === "chat") {
       const k = phone.chat;
       h = `<div class="chat">` + (S.threads[k] || []).map((m) =>
-        `<div class="bubble ${m.from === "me" ? "me" : "them"}">${m.photo ? photoTile(m.photo, "thumb") : ""}${esc(m.text)}</div>`).join("") + `</div>`;
+        `<div class="bubble ${m.from === "me" ? "me" : "them"}">${m.photo ? photoTile(m.photo, "thumb") : ""}${esc(m.text)}</div>${m.mood && settings.mood ? `<small class="mood-note">${esc(m.mood)}</small>` : ""}`).join("") + `</div>`;
       if (S.pending[k] && replay) h += `<p class="replay-note">Termine de rever a cena para responder.</p>`;
       else if (S.pending[k]) h += `<div class="replies">` + S.pending[k].map((o, i) => `<button data-reply="${i}">${esc(fmt(o.text))}</button>`).join("") + `</div>`;
     }
@@ -653,6 +683,7 @@
         <div class="set-row"><label>Velocidade do texto <span>${settings.speed >= 100 ? "Instantâneo" : settings.speed}</span></label><input type="range" min="5" max="100" value="${settings.speed}" data-range="speed"></div>
         <div class="set-row"><label>Opacidade da caixa de diálogo <span>${settings.dlgAlpha}%</span></label><input type="range" min="30" max="100" value="${settings.dlgAlpha}" data-range="dlgAlpha"></div>
         <div class="set-row"><label>Som de digitação</label>${seg("sfx", [[true, "Ligado"], [false, "Desligado"]])}</div>
+        <div class="set-row"><label>Aviso de reação às escolhas</label>${seg("mood", [[true, "Ligado"], [false, "Desligado"]])}</div>
         <div class="set-row"><label>Lado do celular</label>${seg("side", [["left", "Esquerda"], ["right", "Direita"]])}</div>
         <div class="set-row"><label>Salvar / carregar</label>${slots}</div>
         <button class="danger" data-title="1">Voltar à tela inicial</button>`;
@@ -778,6 +809,7 @@
     clearInterval(typing); typing = null; replay = null; clearTimeout(replyTimer);
     clearTimeout(toastTimer);
     $("toast").classList.add("hidden");
+    showMood("");
     $("toast").onclick = null;
     closePhone();
     phone.screen = "home";
