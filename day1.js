@@ -268,44 +268,44 @@ Object.assign(SCRIPT, {
     ] },
 
   /* ================= NOITES (espaço para as rotas) ================= */
-  d1n_val_1: { music: null, bg: "trail", time: "Dia 1 · 22h00", show: "val", actions: [ { flag: "seen_d1_val" } ], speaker: "val", text: "Eu não tenho medo de fantasma, tá? Tenho medo de escada no escuro com esse joelho. (Ela apoia o braço no meu ombro.)", next: "d1n_val_2" },
+  d1n_val_1: { music: null, bg: "trail", time: "Dia 1 · 22h00", show: "val", speaker: "val", text: "Eu não tenho medo de fantasma, tá? Tenho medo de escada no escuro com esse joelho. (Ela apoia o braço no meu ombro.)", next: "d1n_val_2" },
   d1n_val_2: { bg: "trail", show: "val", expr: "concentrada", speaker: "val", text: "Aquelas luzes... eu vi igualzinho com sete anos. Meu avô me levou pra ver e disse que o Boitatá só aparece quando a mata está com medo. Do que será que ela tem medo agora?",
     choices: [
       { text: "\"Do que tem além da cerca norte, talvez.\"", aff: { val: 4 }, flag: "val_north", next: "d1n_val_3" },
       { text: "\"Agora, de você subir aquela parede de novo.\"", aff: { val: 6 }, next: "d1n_val_3" }
     ] },
-  d1n_val_3: { cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.",
+  d1n_val_3: { flag: "seen_d1_val", cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.",
     alt: [ { if: { notFlag: "val_knee" }, text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Enrola a faixa pra mim? Sozinha nunca fica firme.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim." } ], endScene: true, next: "d1_end" },
 
-  d1n_luna_1: { music: "suspense", bg: "cabin", time: "Dia 1 · 22h00", show: "luna", actions: [ { flag: "seen_d1_luna" } ], expr: "timida", speaker: "luna", text: "Eu montei um laboratório de revelação no meu chalé. Preciso revelar o filme de hoje, e não quero fazer isso sozinha. Vem comigo?", next: "d1n_luna_2" },
+  d1n_luna_1: { music: "suspense", bg: "cabin", time: "Dia 1 · 22h00", show: "luna", expr: "timida", speaker: "luna", text: "Eu montei um laboratório de revelação no meu chalé. Preciso revelar o filme de hoje, e não quero fazer isso sozinha. Vem comigo?", next: "d1n_luna_2" },
   d1n_luna_2: { bg: "cabin", show: "luna", speaker: "luna", text: "(Sob a luz vermelha, as fotos vão aparecendo no banho de revelação.) Em todas que eu tirei hoje ela tá mais perto. Na primeira, no meio do lago. Na última, na margem.",
     choices: [
       { text: "Seguro a mão dela. \"A gente olha o resto amanhã.\"", aff: { luna: 6 }, next: "d1n_luna_3" },
       { text: "\"Me mostra. Quero ver tudo.\"", aff: { luna: 3 }, flag: "luna_evidence", next: "d1n_luna_3" }
     ] },
-  d1n_luna_3: { cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "A última foto surge devagar no banho: a figueira do casarão, à noite, e um casal se beijando embaixo dela. Somos nós dois. Luna levanta o papel molhado, de boca aberta. \"{name}... eu nunca tirei essa foto.\"", endScene: true, next: "d1_end" },
+  d1n_luna_3: { flag: "seen_d1_luna", cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "A última foto surge devagar no banho: a figueira do casarão, à noite, e um casal se beijando embaixo dela. Somos nós dois. Luna levanta o papel molhado, de boca aberta. \"{name}... eu nunca tirei essa foto.\"", endScene: true, next: "d1_end" },
 
-  d1n_isa_1: { music: null, bg: "office", time: "Dia 1 · 22h00", show: "isa", actions: [ { flag: "seen_d1_isa" } ], expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.",
+  d1n_isa_1: { music: null, bg: "office", time: "Dia 1 · 22h00", show: "isa", expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.",
     alt: [ { if: { notFlag: "isa_archive" }, text: "A mulher da história tem nome: Adèle Moreau. Minha tia-avó. E a Helena contou como se fosse lenda, na frente de todo mundo. Ela sabia, {name}. Sempre soube." } ], next: "d1n_isa_2" },
   d1n_isa_2: { bg: "office", show: "isa", speaker: "isa", text: "(Ela solta o coque e esfrega os olhos.) Amanhã eu vou atrás do que sobrou do chalé 13. Com ou sem regra da cerca norte.",
     choices: [
       { text: "\"Então eu vou com você.\"", aff: { isa: 8 }, flag: "isa_pact", next: "d1n_isa_3" },
       { text: "\"Fala com a Helena primeiro.\"", aff: { isa: 2, hel: 2 }, next: "d1n_isa_3" }
     ] },
-  d1n_isa_3: { cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.",
+  d1n_isa_3: { flag: "seen_d1_isa", cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.",
     alt: [ { if: { notFlag: "isa_archive" }, text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre à luz do lampião o registro de hóspedes de 1987, que achou hoje no arquivo, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar." } ], endScene: true, next: "d1_end" },
 
-  d1n_mar_1: { music: null, bg: "bar", time: "Dia 1 · 22h00", show: "mar", actions: [ { flag: "seen_d1_mar" } ], expr: "servindo", speaker: "mar", text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve duas doses.) A do Saci continua lá, viu? Intacta.",
+  d1n_mar_1: { music: null, bg: "bar", time: "Dia 1 · 22h00", show: "mar", expr: "servindo", speaker: "mar", text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve duas doses.) A do Saci continua lá, viu? Intacta.",
     alt: [ { if: { notFlag: "mar_bar" }, text: "Fecho a porta, ligo a luz do balcão e pronto: nenhuma lenda entra aqui. (Ela serve três doses e afasta uma.) Essa é do Saci. Meu avô fazia isso no bar dele, e hoje sumiu garrafa demais pra eu continuar rindo." } ], next: "d1n_mar_2" },
   d1n_mar_2: { bg: "bar", show: "mar", speaker: "mar", text: "Sabe o que me assusta de verdade? Não é fantasma. É ficar mais uma temporada aqui e nunca abrir meu bar. (Ela gira o copo.) Isso sim é assombração.",
     choices: [
       { text: "\"Então esse é o último verão. Eu cobro.\"", aff: { mar: 6 }, flag: "mar_promise", next: "d1n_mar_3" },
       { text: "\"E se o bar fosse aqui?\"", aff: { mar: 3 }, next: "d1n_mar_3" }
     ] },
-  d1n_mar_3: { cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.",
+  d1n_mar_3: { flag: "seen_d1_mar", cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.",
     alt: [ { if: { notFlag: "mar_bar" }, text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado de um gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha." } ], endScene: true, next: "d1_end" },
 
-  d1n_hel_1: { music: null, bg: "office", time: "Dia 1 · 22h00", show: "hel", actions: [ { flag: "seen_d1_hel" } ], speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.",
+  d1n_hel_1: { music: null, bg: "office", time: "Dia 1 · 22h00", show: "hel", speaker: "hel", text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. E com o melhor vinho da adega.",
     alt: [ { if: { flag: "watched_hel" }, text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. (Ela me serve uma taça.) Todo mundo olhava para a crista, e você olhava para mim. Isso merece o melhor vinho da adega." },
       { if: { flag: "hel_cellar" }, text: "Senta. Varanda da diretora, o único lugar do retiro com vista pro vale inteiro. (Ela abre a garrafa cara da adega.) Eu disse que era para impressionar. Não disse quem." } ], next: "d1n_hel_2" },
   d1n_hel_2: { bg: "office", show: "hel", expr: "oculos", speaker: "hel", text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a Adèle entrar no lago.",
@@ -315,16 +315,16 @@ Object.assign(SCRIPT, {
       { text: "\"Por que você nunca contou isso pra Isabela?\"", aff: { hel: 4 }, flag: "hel_truth", next: "d1n_hel_3" },
       { text: "Fico em silêncio e deixo ela continuar.", aff: { hel: 7 }, next: "d1n_hel_3" }
     ] },
-  d1n_hel_3: { cg: "sc_d1_hel", bg: "office", show: "hel", expr: "sorriso", text: "\"Algumas histórias a gente conta na fogueira para não ter que contar de verdade\", diz Helena. Ela gira o vinho na taça, encosta na balaustrada ao meu lado e, quando nossos braços se tocam, não tem pressa nenhuma de se afastar.", endScene: true, next: "d1_end" },
+  d1n_hel_3: { flag: "seen_d1_hel", cg: "sc_d1_hel", bg: "office", show: "hel", expr: "sorriso", text: "\"Algumas histórias a gente conta na fogueira para não ter que contar de verdade\", diz Helena. Ela gira o vinho na taça, encosta na balaustrada ao meu lado e, quando nossos braços se tocam, não tem pressa nenhuma de se afastar.", endScene: true, next: "d1_end" },
 
-  d1n_cam_1: { music: "suspense", bg: "forest_mist", time: "Dia 1 · 22h00", show: "cam", actions: [ { flag: "seen_d1_cam" } ], speaker: "cam", text: "Regra é regra: ninguém anda sozinho. Nem eu. Então você vem na ronda comigo. Lanterna na mão.",
+  d1n_cam_1: { music: "suspense", bg: "forest_mist", time: "Dia 1 · 22h00", show: "cam", speaker: "cam", text: "Regra é regra: ninguém anda sozinho. Nem eu. Então você vem na ronda comigo. Lanterna na mão.",
     alt: [ { if: { flag: "cam_fence" }, text: "Regra é regra: ninguém anda sozinho. E eu quero saber se o nosso remendo na cerca aguentou. (Ela me entrega a lanterna.) Só até onde der pra ver. Nem um passo a mais." } ], next: "d1n_cam_2" },
   d1n_cam_2: { bg: "forest_mist", show: "cam", expr: "oculos", speaker: "cam", text: "Na Patagônia, eu perdi um cliente na neblina. Ele seguiu uma luz achando que era o acampamento. Achamos ele três dias depois, vivo, jurando que uma mulher tinha chamado o nome dele.",
     choices: [
       { text: "\"Não foi culpa sua.\"", aff: { cam: 6 }, next: "d1n_cam_3" },
       { text: "\"Por isso a regra número um.\"", aff: { cam: 4 }, flag: "cam_trust", next: "d1n_cam_3" }
     ] },
-  d1n_cam_3: { cg: "sc_d1_cam", bg: "forest_mist", show: "cam", expr: "sorriso", text: "Uma voz de mulher chama \"{name}\" da direção da cerca norte. Camila segura meu pulso com força e não deixa eu me virar. Só me solta na porta do chalé, e mesmo assim devagar.", endScene: true, next: "d1_end" },
+  d1n_cam_3: { flag: "seen_d1_cam", cg: "sc_d1_cam", bg: "forest_mist", show: "cam", expr: "sorriso", text: "Uma voz de mulher chama \"{name}\" da direção da cerca norte. Camila segura meu pulso com força e não deixa eu me virar. Só me solta na porta do chalé, e mesmo assim devagar.", endScene: true, next: "d1_end" },
 
   d1n_solo_1: { music: "suspense", bg: "forest_mist", time: "Dia 1 · 22h00", show: null, text: "Volto sozinho. A neblina engole a lanterna depois de dois metros. A trilha que eu fiz três vezes hoje parece outra.", fx: "dark", next: "d1n_solo_2" },
   d1n_solo_2: { bg: "cabin13", show: null, text: "Saio da trilha sem perceber. Na minha frente estão as ruínas de um chalé queimado, com a chaminé de pedra ainda de pé e uma figueira enorme debruçada sobre o que sobrou do telhado. Numa porta caída, ainda dá para ler o número: 13.", fx: "flicker", next: "d1n_solo_3" },

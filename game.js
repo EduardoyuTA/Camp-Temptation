@@ -138,6 +138,7 @@
     } else if (node.speaker === "me") {
       sp.textContent = S.name; sp.style.setProperty("--sc", "#555");
     } else sp.textContent = "";
+    $("text").scrollTop = 0;
     $("text").classList.toggle("narration", !node.speaker);
 
     if (node.flag && !restore) S.flags[node.flag] = true;
@@ -147,8 +148,9 @@
     $("choices").innerHTML = "";
     $("nameInput").classList.add("hidden");
     phone.pin = null;
+    if (!replay) collectDiscoveries(S);
     typeText(fmt(nodeText(node)));
-    if (["map", "home"].includes(phone.screen)) renderPhone();
+    if (["map", "home", "gallery"].includes(phone.screen)) renderPhone();
     autosave();
   }
 
@@ -310,6 +312,7 @@
     if (opt.flag) S.flags[opt.flag] = true;
     // Um convite aceito cancela os outros convites da mesma noite
     if (opt.goto) for (const [k, opts] of Object.entries(S.pending)) if (opts.some((o) => o.goto)) delete S.pending[k];
+    if (!replay) collectDiscoveries(S);
     S.queued = { char, answer: opt.answer, goto: opt.goto };
     updateBadge(); renderPhone(); autosave();
     replyTimer = setTimeout(() => {
@@ -383,7 +386,55 @@
   const img = (src, cls = "") => `<img class="${cls}" src="${src}" alt="" onerror="this.remove()">`;
   const avatar = (k) => `<div class="avatar" style="--c:${CHARACTERS[k].color}">${CHARACTERS[k].initial}${CHARACTERS[k].hidden ? "" : img(ART.avatar(k))}</div>`;
   const photoTile = (id, cls = "") => { const p = PHOTOS[id]; return `<div class="ph ${cls}" style="background:${p.grad}" data-photo="${id}">${p.icon}${img(ART.photo(id), "art")}<div class="ph-cap">${esc(p.title)}</div></div>`; };
-  const sceneUnlocked = (sc) => !!S.flags[sc.req.flag] && S.aff[sc.char] >= sc.req.aff;
+  const collectionKey = "campTemptation.collection";
+  const collection = new Set(JSON.parse(localStorage.getItem(collectionKey) || "[]"));
+
+  function collectDiscoveries(state) {
+    const before = collection.size;
+    for (const id of state.photos) if (PHOTOS[id]) collection.add(id);
+    for (const sc of SCENES) {
+      const night = state.flags["seen_d1_" + sc.char] &&
+        !["d1n_" + sc.char + "_1", "d1n_" + sc.char + "_2"].includes(state.node);
+      const event = state.flags[sc.req.flag] && state.aff[sc.char] >= sc.req.aff;
+      if (sc.adult ? night || event : sc.id.startsWith("sc_d1_") ? night : event) {
+        collection.add(sc.id);
+      }
+    }
+    if (collection.size !== before) localStorage.setItem(collectionKey, JSON.stringify([...collection]));
+  }
+
+  function sceneUnlocked(sc) {
+    return collection.has(sc.id) && (!sc.adult || $("ageCheck").checked);
+  }
+
+  const adultDialog = $("adultScene");
+  function openAdultScene(sc) {
+    let frame = 1;
+    function display(index) {
+      if (index < 1 || index > sc.frames) return;
+      frame = index;
+      const suffix = frame === 1 ? "" : "_" + frame;
+      $("adultFrame").src = "assets/cg/" + sc.id + suffix + ".png";
+      $("adultFrame").alt = sc.title;
+      $("adultCount").textContent = CHARACTERS[sc.char].name + " · " + frame + "/" + sc.frames;
+      $("adultPrev").disabled = frame === 1;
+      $("adultNext").disabled = frame === sc.frames;
+      $("adultPrev").hidden = $("adultNext").hidden = sc.frames === 1;
+    }
+    $("adultPrev").onclick = () => display(frame - 1);
+    $("adultNext").onclick = () => display(frame + 1);
+    adultDialog.onkeydown = e => {
+      e.stopPropagation();
+      if (e.key === "ArrowRight") display(frame + 1);
+      if (e.key === "ArrowLeft") display(frame - 1);
+    };
+    display(1);
+    adultDialog.showModal();
+  }
+  $("adultClose").onclick = () => adultDialog.close();
+  adultDialog.onclose = () => {
+    if (!adultDialog.open) $("adultFrame").removeAttribute("src");
+  };
 
   // Os pontos são ilustrativos. As rotas e os requisitos vêm do roteiro.
   const excursions = {
@@ -469,18 +520,31 @@
     }
 
     if (s === "gallery") {
-      h = `<div class="tabs"><button data-tab="photos" class="${phone.tab === "photos" ? "on" : ""}">Fotos (${S.photos.length})</button>
-           <button data-tab="scenes" class="${phone.tab === "scenes" ? "on" : ""}">Cenas</button></div>`;
+      const photos = [...collection].filter(id => PHOTOS[id]);
+      const tabs = [
+        ["photos", "Fotos", photos.length, Object.keys(PHOTOS).length],
+        ["scenes", "Cenas", SCENES.filter(sceneUnlocked).length, SCENES.length]
+      ];
+      h = '<div class="tabs">' + tabs.map(([id, label, count, total]) =>
+        `<button data-tab="${id}" aria-pressed="${phone.tab === id}" class="${phone.tab === id ? "on" : ""}">${label} <small>${count}/${total}</small></button>`
+      ).join("") + "</div>";
       if (phone.tab === "photos") {
-        h += S.photos.length ? `<div class="grid">${S.photos.map((id) => photoTile(id, "thumb")).join("")}</div>` : `<p style="opacity:.6">Nenhuma foto recebida.</p>`;
+        h += photos.length ? `<div class="grid">${photos.map(id => photoTile(id, "thumb")).join("")}</div>` :
+          '<p class="album-empty">As fotos das conversas ficam guardadas aqui entre partidas.</p>';
       } else {
-        h += SCENES.map((sc) => {
-          const c = CHARACTERS[sc.char], ok = sceneUnlocked(sc);
-          const req = [];
-          if (!S.flags[sc.req.flag]) req.push("Viva este momento na história");
-          if (S.aff[sc.char] < sc.req.aff) req.push(`Afinidade ${sc.req.aff}+ com ${c.name} (agora ${S.aff[sc.char]})`);
-          return `<div class="scene ${ok ? "" : "locked"}" style="--c:${c.color}"><div class="thumbcg">${ok ? img(ART.cg(sc.id)) : "◆"}</div><div class="st">${ok ? "" : "🔒 "}${esc(sc.title)}${sc.adult ? '<span class="tag18">+18</span>' : ""}</div>
-            <div class="sr">${ok ? "Desbloqueada" : req.join(" · ")}</div>${ok ? `<button data-scene="${sc.id}">▶ Rever</button>` : ""}</div>`;
+        const scenes = [...SCENES].sort((a,b) => Number(sceneUnlocked(b)) - Number(sceneUnlocked(a)) || Number(a.adult) - Number(b.adult));
+        h += scenes.map(sc => {
+          const ok = sceneUnlocked(sc);
+          const name = CHARACTERS[sc.char].name;
+          const title = sc.adult ? name : sc.title;
+          const hint = sc.adult ? "Conclua o encontro noturno do Dia 1 ou alcance 85 de afinidade após o evento da Chegada." :
+            sc.id.startsWith("sc_d1_") ? "Conclua a noite com " + name + "." : "Encontre " + name + " na noite da chegada.";
+          const art = sc.adult ? avatar(sc.char) : ok ? img(ART.cg(sc.id)) : "◇";
+          return `<div class="scene ${ok ? "" : "locked"}">
+            <div class="thumbcg">${art}</div>
+            <div><div class="st">${esc(title)}${sc.adult ? ' <span class="tag18">+18</span>' : ""}</div>
+            ${ok ? `<button data-scene="${sc.id}">${sc.adult ? "Abrir +18" : "▶ Rever"}</button>` : `<div class="sr">${hint}</div>`}
+            </div></div>`;
         }).join("");
       }
     }
@@ -549,7 +613,7 @@
     else if (d.go) { sfxClick(); phoneGo(d.go); }
     else if (d.chat) { sfxClick(); phoneGo("chat", d.chat); }
     else if (d.reply !== undefined) reply(phone.chat, S.pending[phone.chat][+d.reply]);
-    else if (d.tab) { phone.tab = d.tab; renderPhone(); }
+    else if (d.tab) { phone.tab = d.tab; $("phoneScreen").scrollTop = 0; renderPhone(); }
     else if (d.photo) { sfxClick(); phoneGo("viewer", d.photo); }
     else if (d.scene) startReplay(SCENES.find((x) => x.id === d.scene));
     else if (d.contact) { sfxClick(); phoneGo("contact", d.contact); }
@@ -583,11 +647,14 @@
 
   /* ---------- Revisitar cena (Galeria) ---------- */
   function startReplay(sc) {
+    if (!sc || !sceneUnlocked(sc)) return;
+    if (sc.adult) return openAdultScene(sc);
     sfxClick();
     clearTimeout(replyTimer);
     // Trocar de cena no meio de uma revisita mantém o progresso original guardado
     if (replay) S = JSON.parse(replay.snapshot);
     replay = { snapshot: JSON.stringify(S), scene: sc };
+    S.queued = null;
     S.music = null;
     closePhone();
     toast(CHARACTERS[sc.char], `Revendo: ${sc.title}`);
@@ -613,6 +680,9 @@
     const raw = localStorage.getItem(SAVE_KEY + n);
     if (!raw) return;
     const loaded = JSON.parse(raw).state;
+    // Saves antigos marcavam o encontro já na entrada.
+    const night = /^d1n_(val|luna|isa|mar|hel|cam)_[12]$/.exec(loaded.node);
+    if (night) delete loaded.flags["seen_d1_" + night[1]];
     S = Object.assign(newState(), loaded);
     S.aff = Object.assign(newState().aff, loaded.aff); // saves antigos não têm personagens novas
     clearTimeout(replyTimer);
@@ -658,7 +728,7 @@
   window.addEventListener("pageshow", updateTitleButtons);
   $("btnNew").onclick = () => {
     S = newState(); replay = null; hideTitle(); updateBadge();
-    phone.screen = "home"; game.classList.add("phone-closed");
+    phone.screen = "home"; phone.tab = "photos"; game.classList.add("phone-closed");
     goto("start");
   };
   $("btnContinue").onclick = () => loadSlot("auto");
@@ -678,6 +748,14 @@
     if (e.key === "Escape" && phoneIsOpen() && phone.screen !== "home") phoneGo(PARENT[phone.screen] || "home");
   });
 
+  for (const slot of ["auto", 1, 2, 3]) {
+    try {
+      const save = JSON.parse(localStorage.getItem(SAVE_KEY + slot));
+      if (save?.state) collectDiscoveries(save.state);
+    } catch (error) {
+      console.warn("Falha ao ler a coleção do slot", slot, error);
+    }
+  }
   applySettings();
   renderPhone();
   showTitle();

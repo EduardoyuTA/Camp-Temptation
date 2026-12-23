@@ -97,12 +97,12 @@ const SCENES = [
   { id: "sc_luna_dock", char: "luna", title: "Estrelas no píer",        adult: false, req: { flag: "seen_night_luna", aff: 0 },  start: "night_luna_1" },
   { id: "sc_mar_bar",   char: "mar",  title: "Depois do expediente",    adult: false, req: { flag: "seen_night_mar",  aff: 0 },  start: "night_mar_1" },
   { id: "sc_isa_office",char: "isa",  title: "Vinho no escritório",     adult: false, req: { flag: "seen_night_isa",  aff: 0 },  start: "night_isa_1" },
-  { id: "x_val",  char: "val",  title: "Cena +18 — Val",      adult: true, req: { flag: "seen_night_val",  aff: 85 }, start: "x_placeholder_val" },
-  { id: "x_luna", char: "luna", title: "Cena +18 — Luna",     adult: true, req: { flag: "seen_night_luna", aff: 85 }, start: "x_placeholder_luna" },
-  { id: "x_mar",  char: "mar",  title: "Cena +18 — Marina",   adult: true, req: { flag: "seen_night_mar",  aff: 85 }, start: "x_placeholder_mar" },
-  { id: "x_hel",  char: "hel",  title: "Cena +18 — Helena",   adult: true, req: { flag: "intrigued_hel",  aff: 85 }, start: "x_placeholder_hel" },
-  { id: "x_cam",  char: "cam",  title: "Cena +18 — Camila",   adult: true, req: { flag: "joined_cam",     aff: 85 }, start: "x_placeholder_cam" },
-  { id: "x_isa",  char: "isa",  title: "Cena +18 — Isabela",  adult: true, req: { flag: "seen_night_isa",  aff: 85 }, start: "x_placeholder_isa" }
+  { id: "x_val",  char: "val",  title: "Cena +18 — Val",      adult: true, req: { flag: "seen_night_val",  aff: 85 }, frames: 1 },
+  { id: "x_luna", char: "luna", title: "Cena +18 — Luna",     adult: true, req: { flag: "seen_night_luna", aff: 85 }, frames: 1 },
+  { id: "x_mar",  char: "mar",  title: "Cena +18 — Marina",   adult: true, req: { flag: "seen_night_mar",  aff: 85 }, frames: 1 },
+  { id: "x_hel",  char: "hel",  title: "Cena +18 — Helena",   adult: true, req: { flag: "intrigued_hel",  aff: 85 }, frames: 3 },
+  { id: "x_cam",  char: "cam",  title: "Cena +18 — Camila",   adult: true, req: { flag: "joined_cam",     aff: 85 }, frames: 1 },
+  { id: "x_isa",  char: "isa",  title: "Cena +18 — Isabela",  adult: true, req: { flag: "seen_night_isa",  aff: 85 }, frames: 2 }
 ];
 
 /* ---------------------------------------------------------
@@ -276,13 +276,6 @@ const SCRIPT = {
     ] },
   night_isa_3: { cg: "sc_isa_office", bg: "office", show: "isa", text: "Isabela solta o coque, serve a segunda taça e, pela primeira vez no dia, parece cansada de verdade. Ficamos até a vela acabar.", endScene: true, next: "end_prologue" },
 
-  /* Placeholders das cenas +18 (para substituir pelo conteúdo final) */
-  x_placeholder_val: { cg: "x_val", bg: "fire",   show: "val",  text: "[CENA +18 — Val] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
-  x_placeholder_luna: { cg: "x_luna", bg: "dock",   show: "luna", text: "[CENA +18 — Luna] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
-  x_placeholder_mar: { cg: "x_mar", bg: "bar",    show: "mar",  text: "[CENA +18 — Marina] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
-  x_placeholder_hel: { cg: "x_hel", bg: "office", show: "hel", text: "[CENA +18 — Helena] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
-  x_placeholder_cam: { cg: "x_cam", bg: "trail", show: "cam", text: "[CENA +18 — Camila] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
-  x_placeholder_isa: { cg: "x_isa", bg: "office", show: "isa",  text: "[CENA +18 — Isabela] Espaço reservado para arte e roteiro da cena explícita. Requisito: afinidade Íntima.", endScene: true, next: "end_prologue" },
 
   end_prologue: { bg: "black", time: "Fim da chegada", text: "Fim da chegada. Dica: salve o jogo em Configurações antes de seguir.",
     alt: [ { if: { any: [ { flag: "seen_night_val" }, { flag: "seen_night_luna" }, { flag: "seen_night_mar" }, { flag: "seen_night_isa" } ] }, text: "Fim da chegada. Sua noite foi salva na Galeria. Dica: salve o jogo em Configurações antes de seguir." } ], choices: [ { text: "Continuar para o Dia 1", next: "d1_wake" }, { text: "Voltar ao início", next: "__title" } ] }
