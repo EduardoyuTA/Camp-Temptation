@@ -32,7 +32,7 @@ Abra o `index.html` no navegador. Não precisa instalar nada.
 - **Mensagens:** conversas com respostas de escolha que mudam a afinidade
 - **Galeria:** fotos recebidas e cenas especiais / +18 desbloqueadas para rever
 - **Contatos:** ficha e nível de afinidade de cada personagem
-- **Configurações:** volume, ambiente e música, velocidade do texto, opacidade do diálogo, lado do celular e 3 slots de save (localStorage)
+- **Configurações:** volume, ambiente e música, velocidade do texto, aviso de reação às escolhas, opacidade do diálogo, lado do celular e 3 slots de save (localStorage)
 
 ## Escrevendo conteúdo
 
