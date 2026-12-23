@@ -398,6 +398,6 @@ Object.assign(SCRIPT, {
   d1_end_2: { bg: "cabin", text: "Então começam as batidas na porta. Lentas. Uma. Duas. Três... Conto até doze, e o silêncio que fica depois é pior que o barulho.", fx: "shake dark", next: "d1_end_3" },
   d1_end_3: { bg: "cabin", text: "A décima terceira não vem. Em vez dela, o celular vibra de novo.",
     actions: [ { msg: "anon", from: "anon", text: "falta uma. amanhã eu volto. não passe da cerca." } ], next: "d1_fin" },
-  d1_fin: { music: null, bg: "black", time: "Fim do Dia 1", text: "Fim do Dia 1. A cena desta noite foi salva na Galeria. Continua no Dia 2.",
-    alt: [ { if: { flag: "saw_lady" }, text: "Fim do Dia 1. Continua no Dia 2." } ], choices: [ { text: "Voltar ao início", next: "__title" } ] }
+  d1_fin: { music: null, bg: "black", time: "Fim do Dia 1", text: "Fim do Dia 1. A cena desta noite foi salva na Galeria. Dica: salve o jogo em Configurações antes de seguir.",
+    alt: [ { if: { flag: "saw_lady" }, text: "Fim do Dia 1. Dica: salve o jogo em Configurações antes de seguir." } ], choices: [ { text: "Continuar para o Dia 2", next: "d2_wake" }, { text: "Voltar ao início", next: "__title" } ] }
 });

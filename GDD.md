@@ -54,7 +54,7 @@ Ao longo da semana há trilhas, fogueiras, um festival no último dia e um boato
 Escala de 0 a 100 por personagem, mostrada no app Contatos com cinco níveis:
 **Desconhecida (0)** → **Conhecida (15)** → **Amiga (35)** → **Próxima (60)** → **Íntima (85)**.
 
-Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. A escala vale para os sete dias: a Chegada e o Dia 1 somam no máximo 55 (Amiga). Do Dia 2 em diante, a referência é de 8 a 10 pontos por dia para quem segue uma rota, o que põe Próxima ao alcance no Dia 2 e Íntima por volta do Dia 5.
+Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. A escala vale para os sete dias: a Chegada e o Dia 1 somam no máximo 55 (Amiga). O Dia 2 soma cerca de 10 pontos para quem segue uma rota. Do Dia 3 em diante, a referência é de 8 a 10 por dia, o que põe Próxima ao alcance no Dia 2 e Íntima por volta do Dia 5.
 
 As cenas da Galeria não pedem afinidade. Cada uma abre quando a noite correspondente termina, e as +18 abrem ao concluir a noite do Dia 1 com a personagem.
 
@@ -66,7 +66,9 @@ Três medidores de 0 a 100 por personagem, no app Contatos. Os limites ficam em 
 - **Atração 20:** abre, na mesma noite, um gesto de aproximação. Grava `<personagem>_moment`.
 - **Ciúmes:** se o jogador passou a noite da Chegada com alguém (atração 10 ou mais) e a tarde do Dia 1 com outra, ela cobra na fogueira. Acolher resolve; desdenhar leva o ciúme a 18 ou mais, e ela recusa a companhia na volta ao chalé. Quem passou a tarde com o jogador e é trocada à noite manda mensagem, e a resposta aumenta ou reduz o vínculo.
 
-**No Dia 2:** os medidores e as flags já vêm no save. Qualquer escolha, variação de fala (`alt`) ou desvio (`branch`) aceita `trust`, `attraction`, `jealousy` e `not` como condição.
+No Dia 2, os limites das escolhas da noite sobem para confiança 28 e atração 32 (`deepTrust` e `deepAttraction`), e o ciúme compara a noite do Dia 1 com a tarde do Dia 2.
+
+Os medidores e as flags vêm no save. Qualquer escolha, variação de fala (`alt`) ou desvio (`branch`) aceita `trust`, `attraction`, `jealousy` e `not` como condição.
 
 ## Celular (HUD)
 
@@ -114,4 +116,29 @@ O primeiro dia inteiro no retiro, depois da chegada. Arquivo: `day1.js`.
 5. **Volta ao chalé:** o jogador escolhe quem o acompanha. A opção só aparece com afinidade ou flag suficiente, e voltar sozinho leva às ruínas do Chalé 13. Cada uma das 6 noites vira uma cena na Galeria.
 6. **Madrugada:** um número desconhecido manda mensagem e alguém bate 12 vezes na porta. "Falta uma."
 
-**Ganchos para o Dia 2:** as ruínas do Chalé 13, o que existe além da cerca norte, a verdade da Helena sobre 1987, as luzes do Boitatá e a 13ª batida.
+## Dia 2 (jogável)
+
+O dia em que a história de 1987 é contada na ordem certa. Arquivo: `day2.js`.
+
+**Fluxo:**
+1. **Manhã:** doze marcas de mão na porta e a mensagem "hoje é dia 13". Reencontro com quem passou a noite do Dia 1 com o jogador, ou com a Camila, se ele voltou sozinho.
+2. **Café:** Helena falta pela primeira vez. Otávio Prado, que representa o comprador, quer ver o terreno norte.
+3. **Tarde livre:** uma visita entre seis. Cada uma dá uma pista e uma foto:
+
+| Visita | Pista | Flag |
+|---|---|---|
+| Val, na crista | Lanterna azul com a etiqueta PRADO, e um rastro queimado que nenhuma pilha explica | `d2_val` |
+| Luna, no laboratório | A mulher de branco usa o relógio da Helena, parado em 21h40 | `d2_luna` |
+| Isabela, no arquivo | A encosta norte era da Adèle e a venda nunca foi assinada | `d2_isa` |
+| Marina, no bar | O número desconhecido é o ramal do chalé 13, cortado há quase 40 anos | `d2_mar` |
+| Helena, na adega | Ela cortou a cerca porque a chave do portão sumiu na terça | `d2_hel` |
+| Camila, na cerca | O alicate foi retirado pela Helena, e há um segundo buraco, puxado de lá para cá | `d2_cam` |
+
+4. **Fim de tarde:** conversa de ciúme, se houver. Isabela vai à cerca norte, com o jogador (`isa_pact`) ou sozinha.
+5. **Chalé 13:** a pista da tarde muda a conversa com a Helena. O jogador apoia Isabela, Helena ou nenhuma das duas (`sided_isa`, `sided_hel`, `sided_none`).
+6. **Volta:** uma das seis noites, com pergunta de confiança e beijo por atração (`<personagem>_kiss`), ou a volta sozinho até o lago.
+7. **Madrugada:** a 13ª batida vem de dentro do quarto. Embaixo do chão há uma foto, um bilhete da Adèle e a chave 13.
+
+**O que ficou respondido:** Helena cortou a cerca; Adèle era a dona da encosta e fugia de alguém; o fogo veio antes do lago.
+
+**Ganchos para o Dia 3:** quem acendeu o fogo; quem carregava a lanterna azul em 1987 (Augusto Prado é o suspeito óbvio); quem da equipe tirou a chave do gancho; quem está na varanda; quem abriu o segundo buraco na cerca. Flags sem uso ainda: `prado_father`, `has_key13`, `hel_urged`, `d2_shared_wine`, `val_tellcam`, `isa_letter`, `cam_lost`, `sided_*` e `*_kiss`.

@@ -1,4 +1,4 @@
-/* Relações do primeiro dia. Em 'choices', cada item segue a ordem das escolhas
+/* Relações do Dia 1; as do Dia 2 vêm no fim do arquivo. Em 'choices', cada item segue a ordem das escolhas
    do nó e indica [confiança, atração, ciúmes]; ciúmes é opcional.
    Os limites que abrem ou fecham escolhas estão em BOND (story.js). */
 const RELATIONS = {
@@ -39,3 +39,47 @@ const RELATIONS = {
     warm:"Amanhã, café antes da ronda? Sem apito, sem equipe. Só nós dois."
   }
 };
+
+/* Dia 2. 'jealous', 'close' e 'warm' são as mensagens da noite. */
+const RELATIONS_D2 = {
+  val: {
+    choices: { d2_m_val_2:[[4,1],[1,4]], d2_val_1:[[4,0],[1,4]], d2_val_6:[[2,5],[5,2]], d2n_val_2:[[6,3],[3,5],[10,3],[3,12]], d2_hurt_val:[[3,2,-12],[-4,-3,8]] },
+    jealous:"Vi a luz do mirante apagada quando passei. Achei que hoje a gente ia subir junto. Tá doendo mais que o joelho, e isso me irrita.",
+    close:"Não fui correr hoje. Fiquei parada e ninguém foi embora. Obrigada por isso.",
+    warm:"Tô deitada olhando pro teto e rindo sozinha. A culpa é sua, novato."
+  },
+  luna: {
+    choices: { d2_m_luna_2:[[2,4],[5,1]], d2_luna_1:[[4,0],[1,4]], d2_luna_5:[[3,4],[5,2]], d2n_luna_2:[[6,3],[3,5],[10,3],[3,12]], d2_hurt_luna:[[3,2,-12],[3,2,-12],[-4,-3,8]] },
+    jealous:"Esperei você na porta do laboratório com duas canecas. Tomei as duas. Agora não durmo e a culpa é metade sua.",
+    close:"Escrevi meu nome no verso de uma foto hoje. Caneta permanente. Queria que você fosse o primeiro a saber.",
+    warm:"Tem uma foto sua secando em cima da minha cama. É só isso. Boa noite 🙈"
+  },
+  isa: {
+    choices: { d2_m_isa_2:[[5,1],[3,3]], d2_isa_1:[[4,0],[1,4]], d2_isa_5:[[5,2],[3,5]], d2n_isa_2:[[4,5],[6,2],[10,3],[3,12]], d2_hurt_isa:[[3,2,-12],[-4,-3,8]], d2_bf_3:[[3,1]], d2_truth_5:[[4,1],[0,0],[1,0]] },
+    jealous:"Pensei que você viria comigo depois da cerca. Não estava combinado. Eu deveria ter combinado.",
+    close:"Dormi quatro horas seguidas. Não acontecia desde março. Atribuo a você.",
+    warm:"Encontrei uma folha no meu cabelo agora. Você deixou uma de propósito?"
+  },
+  mar: {
+    choices: { d2_m_mar_2:[[3,3],[5,1]], d2_mar_1:[[4,0],[1,4]], d2_mar_5:[[5,2],[2,5]], d2n_mar_2:[[3,5],[5,3],[10,3],[3,12]], d2_hurt_mar:[[3,2,-12],[-4,-3,8]] },
+    jealous:"Enchi dois copos por costume. Você já tinha ido com outra pessoa. O Saci bebeu o seu.",
+    close:"Tirei o guardanapo das contas da gaveta e colei no espelho. Agora eu tenho que olhar pra ele todo dia.",
+    warm:"Aquela música não sai da minha cabeça. Nem você. Mais você."
+  },
+  hel: {
+    choices: { d2_m_hel_2:[[3,3],[5,2]], d2_hel_1:[[5,1],[1,5]], d2_hel_5:[[6,1],[3,6]], d2n_hel_2:[[6,3],[4,5],[10,3],[3,12]], d2_hurt_hel:[[3,2,-12],[-4,-3,8]], d2_bf_3:[[0,0],[0,0],[3,1]], d2_truth_5:[[0,0],[4,1],[1,0]] },
+    jealous:"Abri o vinho sozinha, afinal. Estava muito bom. Teria sido melhor com você. — H.",
+    close:"Dormi sem o relógio esta noite. Pela primeira vez. Obrigada. — H.",
+    warm:"A sua taça ainda está na varanda. Não tive vontade de recolher. — H."
+  },
+  cam: {
+    choices: { d2_m_cam_2:[[5,2],[3,3]], d2_cam_1:[[4,0],[1,4]], d2_cam_5:[[2,5],[6,2],[5,1]], d2n_cam_2:[[6,3],[3,5],[10,3],[3,12]], d2_hurt_cam:[[3,2,-12],[-4,-3,8]] },
+    jealous:"Fiz a vigília sozinha na torre. Tudo calmo. Eu é que não estava muito.",
+    close:"Todos de volta. Reli a frase três vezes. Obrigada por estar na contagem.",
+    warm:"Canal três, só pra dizer boa noite. Câmbio. ...Não desliga ainda."
+  }
+};
+for (const [k, day] of Object.entries(RELATIONS_D2)) {
+  Object.assign(RELATIONS[k].choices, day.choices);
+  RELATIONS[k].d2 = day;
+}
