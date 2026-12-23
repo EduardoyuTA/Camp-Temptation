@@ -43,13 +43,20 @@ const CHARACTERS = {
   }
 };
 
+/* A escala vale para os sete dias. A Chegada e o Dia 1 somam no máximo 55;
+   'day' é o primeiro dia em que o nível deve ficar ao alcance. */
 const AFFINITY_LEVELS = [
   { min: 0, label: "Desconhecida" },
   { min: 15, label: "Conhecida" },
   { min: 35, label: "Amiga" },
-  { min: 60, label: "Próxima" },
-  { min: 85, label: "Íntima" }
+  { min: 60, label: "Próxima", day: 2 },
+  { min: 85, label: "Íntima", day: 5 }
 ];
+
+/* Limites dos vínculos (0 a 100) usados nas condições do roteiro.
+   trust e attraction abrem escolhas; hurt abre a conversa sobre ciúme;
+   refuse faz a personagem recusar companhia. */
+const BOND = { trust: 15, attraction: 20, hurt: 10, refuse: 18 };
 
 /* ---------------------------------------------------------
    ARTE
@@ -90,19 +97,19 @@ const PHOTOS = {
 };
 
 /* Cenas especiais e +18. 'start' é o nó do roteiro onde a cena começa;
-   a revisita roda do 'start' até o nó com endScene.
-   As cenas +18 são placeholders: troque o texto quando o roteiro existir. */
+   a revisita roda do 'start' até o nó com endScene. 'req' é a flag que
+   libera a cena; as +18 abrem ao concluir a noite do Dia 1 com a personagem. */
 const SCENES = [
-  { id: "sc_val_fire",  char: "val",  title: "Fogueira no mirante",     adult: false, req: { flag: "seen_night_val",  aff: 0 },  start: "night_val_1" },
-  { id: "sc_luna_dock", char: "luna", title: "Estrelas no píer",        adult: false, req: { flag: "seen_night_luna", aff: 0 },  start: "night_luna_1" },
-  { id: "sc_mar_bar",   char: "mar",  title: "Depois do expediente",    adult: false, req: { flag: "seen_night_mar",  aff: 0 },  start: "night_mar_1" },
-  { id: "sc_isa_office",char: "isa",  title: "Vinho no escritório",     adult: false, req: { flag: "seen_night_isa",  aff: 0 },  start: "night_isa_1" },
-  { id: "x_val",  char: "val",  title: "Cena +18 — Val",      adult: true, req: { flag: "seen_night_val",  aff: 85 }, frames: 1 },
-  { id: "x_luna", char: "luna", title: "Cena +18 — Luna",     adult: true, req: { flag: "seen_night_luna", aff: 85 }, frames: 1 },
-  { id: "x_mar",  char: "mar",  title: "Cena +18 — Marina",   adult: true, req: { flag: "seen_night_mar",  aff: 85 }, frames: 1 },
-  { id: "x_hel",  char: "hel",  title: "Cena +18 — Helena",   adult: true, req: { flag: "intrigued_hel",  aff: 85 }, frames: 3 },
-  { id: "x_cam",  char: "cam",  title: "Cena +18 — Camila",   adult: true, req: { flag: "joined_cam",     aff: 85 }, frames: 1 },
-  { id: "x_isa",  char: "isa",  title: "Cena +18 — Isabela",  adult: true, req: { flag: "seen_night_isa",  aff: 85 }, frames: 2 }
+  { id: "sc_val_fire",  char: "val",  title: "Fogueira no mirante",     adult: false, req: "seen_night_val",  start: "night_val_1" },
+  { id: "sc_luna_dock", char: "luna", title: "Estrelas no píer",        adult: false, req: "seen_night_luna",  start: "night_luna_1" },
+  { id: "sc_mar_bar",   char: "mar",  title: "Depois do expediente",    adult: false, req: "seen_night_mar",  start: "night_mar_1" },
+  { id: "sc_isa_office",char: "isa",  title: "Vinho no escritório",     adult: false, req: "seen_night_isa",  start: "night_isa_1" },
+  { id: "x_val",  char: "val",  title: "Cena +18 — Val",      adult: true, req: "seen_d1_val", frames: 1 },
+  { id: "x_luna", char: "luna", title: "Cena +18 — Luna",     adult: true, req: "seen_d1_luna", frames: 1 },
+  { id: "x_mar",  char: "mar",  title: "Cena +18 — Marina",   adult: true, req: "seen_d1_mar", frames: 1 },
+  { id: "x_hel",  char: "hel",  title: "Cena +18 — Helena",   adult: true, req: "seen_d1_hel", frames: 3 },
+  { id: "x_cam",  char: "cam",  title: "Cena +18 — Camila",   adult: true, req: "seen_d1_cam", frames: 1 },
+  { id: "x_isa",  char: "isa",  title: "Cena +18 — Isabela",  adult: true, req: "seen_d1_isa", frames: 2 }
 ];
 
 /* ---------------------------------------------------------
@@ -116,7 +123,13 @@ const SCENES = [
      text     fala. {name} vira o nome do jogador.
      alt      [{ if, text }] variações da fala: vale a primeira cuja condição bater; senão, usa text
      next     próximo nó
-     choices  [{ text, aff:{val:5}, flag, next }]
+     choices  [{ text, aff:{val:5}, flag, if, next }]. Os efeitos em confiança,
+              atração e ciúmes ficam em relationships.js, pela posição da
+              escolha: acrescente escolhas novas sempre no fim da lista.
+     if       condição: { flag }, { notFlag }, { aff:{val:20} }, { trust:{val:15} },
+              { attraction:{val:20} }, { jealousy:{val:10} }, { any:[...] }, { not:{...} }.
+              Vários campos juntos precisam valer todos.
+     branch   [{ if, next }] próximo nó conforme a condição; senão, usa next
      input    "name" pede o nome do jogador
      actions  executadas ao entrar: { msg, from, text, photo },
               { replies: { char, options:[{ text, aff, answer, flag, goto }] } },

@@ -54,13 +54,25 @@ Ao longo da semana há trilhas, fogueiras, um festival no último dia e um boato
 Escala de 0 a 100 por personagem, mostrada no app Contatos com cinco níveis:
 **Desconhecida (0)** → **Conhecida (15)** → **Amiga (35)** → **Próxima (60)** → **Íntima (85)**.
 
-Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. Cenas especiais exigem um nível mínimo e uma flag de história (por exemplo, "aceitou o convite da fogueira").
+Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. A escala vale para os sete dias: a Chegada e o Dia 1 somam no máximo 55 (Amiga). Do Dia 2 em diante, a referência é de 8 a 10 pontos por dia para quem segue uma rota, o que põe Próxima ao alcance no Dia 2 e Íntima por volta do Dia 5.
+
+As cenas da Galeria não pedem afinidade. Cada uma abre quando a noite correspondente termina, e as +18 abrem ao concluir a noite do Dia 1 com a personagem.
+
+### Confiança, atração e ciúmes
+
+Três medidores de 0 a 100 por personagem, no app Contatos. Os limites ficam em `BOND` (`story.js`) e os efeitos de cada escolha em `relationships.js`.
+
+- **Confiança 15:** abre, na noite do Dia 1, uma pergunta que faz a personagem contar um segredo. Grava `val_surgery`, `luna_past`, `isa_bank`, `mar_past`, `hel_silence` ou `cam_voice`.
+- **Atração 20:** abre, na mesma noite, um gesto de aproximação. Grava `<personagem>_moment`.
+- **Ciúmes:** se o jogador passou a noite da Chegada com alguém (atração 10 ou mais) e a tarde do Dia 1 com outra, ela cobra na fogueira. Acolher resolve; desdenhar leva o ciúme a 18 ou mais, e ela recusa a companhia na volta ao chalé. Quem passou a tarde com o jogador e é trocada à noite manda mensagem, e a resposta aumenta ou reduz o vínculo.
+
+**No Dia 2:** os medidores e as flags já vêm no save. Qualquer escolha, variação de fala (`alt`) ou desvio (`branch`) aceita `trust`, `attraction`, `jealousy` e `not` como condição.
 
 ## Celular (HUD)
 
 - Fica na lateral da tela durante o jogo. O botão 📱 ou a tecla **C** recolhe e expande. O lado (esquerdo ou direito) é configurável.
 - **Mensagens:** conversas por personagem, com notificações durante a história. Algumas mensagens têm respostas de escolha que mudam a afinidade.
-- **Galeria:** aba Fotos (recebidas por mensagem) e aba Cenas (cenas especiais e +18). Cenas bloqueadas mostram o requisito; desbloqueadas podem ser revistas.
+- **Galeria:** aba Fotos (recebidas por mensagem) e aba Cenas (cenas especiais e +18). Cenas bloqueadas mostram o requisito; desbloqueadas podem ser revistas, com as falas da partida em que foram vividas.
 - **Contatos:** ficha, barra de afinidade e nível de cada personagem.
 - **Configurações:** volume, velocidade do texto, lado do celular, opacidade da caixa de diálogo, 3 slots de salvar/carregar (localStorage) e reinício.
 
@@ -72,7 +84,7 @@ Escolhas no diálogo e respostas no app Mensagens somam ou subtraem pontos. Cena
 4. Luna fotografando o lago (respeitar ou não o espaço dela).
 5. Lounge com Marina (conversa no bar).
 6. Mensagens chegam no celular; o jogador responde e escolhe o convite da noite.
-7. Cena especial da noite com a personagem escolhida, desbloqueada na Galeria se a afinidade for suficiente.
+7. Cena especial da noite com a personagem escolhida, desbloqueada na Galeria.
 
 ## Conteúdo adulto
 

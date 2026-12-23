@@ -43,12 +43,12 @@ Object.assign(PHOTOS, {
 });
 
 SCENES.push(
-  { id: "sc_d1_val",  char: "val",  title: "Dia 1 · Joelho e estrelas",       adult: false, req: { flag: "seen_d1_val",  aff: 0 }, start: "d1n_val_1" },
-  { id: "sc_d1_luna", char: "luna", title: "Dia 1 · Revelação no escuro",     adult: false, req: { flag: "seen_d1_luna", aff: 0 }, start: "d1n_luna_1" },
-  { id: "sc_d1_isa",  char: "isa",  title: "Dia 1 · O nome no registro",      adult: false, req: { flag: "seen_d1_isa",  aff: 0 }, start: "d1n_isa_1" },
-  { id: "sc_d1_mar",  char: "mar",  title: "Dia 1 · Uma dose para o Saci",    adult: false, req: { flag: "seen_d1_mar",  aff: 0 }, start: "d1n_mar_1" },
-  { id: "sc_d1_hel",  char: "hel",  title: "Dia 1 · A varanda da diretora",   adult: false, req: { flag: "seen_d1_hel",  aff: 0 }, start: "d1n_hel_1" },
-  { id: "sc_d1_cam",  char: "cam",  title: "Dia 1 · Ronda noturna",           adult: false, req: { flag: "seen_d1_cam",  aff: 0 }, start: "d1n_cam_1" }
+  { id: "sc_d1_val",  char: "val",  title: "Dia 1 · Joelho e estrelas",       adult: false, req: "seen_d1_val", start: "d1n_val_1" },
+  { id: "sc_d1_luna", char: "luna", title: "Dia 1 · Revelação no escuro",     adult: false, req: "seen_d1_luna", start: "d1n_luna_1" },
+  { id: "sc_d1_isa",  char: "isa",  title: "Dia 1 · O nome no registro",      adult: false, req: "seen_d1_isa", start: "d1n_isa_1" },
+  { id: "sc_d1_mar",  char: "mar",  title: "Dia 1 · Uma dose para o Saci",    adult: false, req: "seen_d1_mar", start: "d1n_mar_1" },
+  { id: "sc_d1_hel",  char: "hel",  title: "Dia 1 · A varanda da diretora",   adult: false, req: "seen_d1_hel", start: "d1n_hel_1" },
+  { id: "sc_d1_cam",  char: "cam",  title: "Dia 1 · Ronda noturna",           adult: false, req: "seen_d1_cam", start: "d1n_cam_1" }
 );
 
 Object.assign(SCRIPT, {
@@ -226,7 +226,39 @@ Object.assign(SCRIPT, {
     ], next: "d1_legends_1" },
 
   /* ================= NOITE DAS LENDAS ================= */
-  d1_legends_1: { bg: "bonfire", time: "Dia 1 · 20h00", text: "A fogueira grande estala no meio de uma roda de troncos, embaixo da figueira centenária que fica atrás do casarão. Todo mundo está ali: hóspedes, equipe, até a Isabela, de braços cruzados no fundo.", next: "d1_legends_2" },
+  d1_legends_1: { bg: "bonfire", time: "Dia 1 · 20h00", text: "A fogueira grande estala no meio de uma roda de troncos, embaixo da figueira centenária que fica atrás do casarão. Todo mundo está ali: hóspedes, equipe, até a Isabela, de braços cruzados no fundo.",
+    branch: ["val", "luna", "isa", "mar"].map((k) => ({ if: { jealousy: { [k]: BOND.hurt } }, next: `d1_hurt_${k}` })), next: "d1_legends_2" },
+
+  /* — Ciúme: quem passou a noite da Chegada comigo e me viu com outra pessoa à tarde — */
+  d1_hurt_val: { bg: "bonfire", show: "val", speaker: "val", text: "Ontem, na fogueira, achei que a gente tinha combinado sem combinar. (Ela quebra um graveto e joga no fogo.) Aí hoje eu passei uma hora na parede olhando pra trilha.",
+    choices: [
+      { text: "\"Eu devia ter te avisado. Ontem não foi qualquer coisa pra mim.\"", aff: { val: 3 }, next: "d1_hurt_val_a" },
+      { text: "\"A tarde era livre, Val. Eu não te prometi nada.\"", aff: { val: -4 }, next: "d1_hurt_val_b" }
+    ] },
+  d1_hurt_val_a: { bg: "bonfire", show: "val", expr: "feliz", speaker: "val", text: "(Ela me dá um empurrãozinho com o ombro.) Tá. Avisar já resolve metade. A outra metade você paga em trilha.", next: "d1_legends_2" },
+  d1_hurt_val_b: { bg: "bonfire", show: "val", speaker: "val", text: "É. Não prometeu. (Ela volta os olhos para o fogo e não fala mais comigo.)", next: "d1_legends_2" },
+  d1_hurt_luna: { bg: "bonfire", show: "luna", expr: "timida", speaker: "luna", text: "(Ela gira a tampa da lente entre os dedos.) Voltei no píer hoje à tarde. O mesmo lugar de ontem. Achei que você talvez aparecesse. Bobagem minha.",
+    choices: [
+      { text: "\"Não é bobagem. Ontem foi a melhor parte da minha chegada.\"", aff: { luna: 3 }, next: "d1_hurt_luna_a" },
+      { text: "\"Eu não sabia que precisava avisar.\"", aff: { luna: -4 }, next: "d1_hurt_luna_b" }
+    ] },
+  d1_hurt_luna_a: { bg: "bonfire", show: "luna", speaker: "luna", text: "...Da minha também. (Ela guarda a tampa no bolso e quase sorri.) Da próxima vez eu mando mensagem, em vez de esperar quieta.", next: "d1_legends_2" },
+  d1_hurt_luna_b: { bg: "bonfire", show: "luna", expr: "fotografando", speaker: "luna", text: "Não precisava. (Ela levanta a câmera na frente do rosto, e eu não sei se é para fotografar ou para se esconder.)", next: "d1_legends_2" },
+  d1_hurt_isa: { bg: "bonfire", show: "isa", expr: "seria", speaker: "isa", text: "(Ela não descruza os braços quando eu chego perto.) Precisei de ajuda no arquivo hoje. Fiz sozinha. Vi que você já tinha companhia.",
+    choices: [
+      { text: "\"Eu queria ter ido. A noite de ontem não saiu da minha cabeça.\"", aff: { isa: 3 }, next: "d1_hurt_isa_a" },
+      { text: "\"Você podia ter pedido pra alguém da equipe.\"", aff: { isa: -4 }, next: "d1_hurt_isa_b" }
+    ] },
+  d1_hurt_isa_a: { bg: "bonfire", show: "isa", expr: "sorriso", speaker: "isa", text: "(Ela confere se alguém ouviu.) Nem da minha. E isso não sai daqui.", next: "d1_legends_2" },
+  d1_hurt_isa_b: { bg: "bonfire", show: "isa", expr: "seria", speaker: "isa", text: "Podia. (Ela ajeita o colete e olha para a fogueira.) Vou me lembrar disso.", next: "d1_legends_2" },
+  d1_hurt_mar: { bg: "bonfire", show: "mar", speaker: "mar", text: "Separei um drink pra você provar hoje à tarde. Ficou aguado. (Ela ri, mas não muito.) Gelo não espera ninguém.",
+    choices: [
+      { text: "\"Faz outro. Dessa vez eu não te deixo esperando.\"", aff: { mar: 3 }, next: "d1_hurt_mar_a" },
+      { text: "\"É só um drink, Marina.\"", aff: { mar: -4 }, next: "d1_hurt_mar_b" }
+    ] },
+  d1_hurt_mar_a: { bg: "bonfire", show: "mar", expr: "feliz", speaker: "mar", text: "Olha que eu cobro. (O sorriso volta inteiro.) E a conta do gelo também é sua.", next: "d1_legends_2" },
+  d1_hurt_mar_b: { bg: "bonfire", show: "mar", speaker: "mar", text: "É. Só um drink. (Ela pega a bandeja de canecas e vai servir o outro lado da roda.)", next: "d1_legends_2" },
+
   d1_legends_2: { bg: "bonfire", show: "cam", speaker: "cam", text: "Eu começo, que a minha é curta. Na mata tem um menino de cabelo de fogo e pés virados pra trás. Ele faz quem caça demais andar em círculo até cansar. Moral: respeite a trilha.", next: "d1_legends_3" },
   d1_legends_3: { bg: "bonfire", show: "val", expr: "feliz", speaker: "val", text: "A minha é melhor! O Boitatá é uma cobra de fogo azul, com olhos enormes. Ele queima quem põe fogo na mata. E dizem que dá pra ver na crista em noite sem lua... tipo hoje.", next: "d1_legends_4" },
   d1_legends_4: { music: "suspense", bg: "bonfire", show: null, text: "Todo mundo olha para a crista ao mesmo tempo. Lá em cima, uma fileira de luzes azuis se move devagar, como uma coisa comprida se arrastando entre as árvores.", fx: "flicker", next: "d1_legends_5" },
@@ -257,11 +289,17 @@ Object.assign(SCRIPT, {
   d1_shore_2: { bg: "shore_night", show: "luna", expr: "timida", speaker: "luna", text: "Eu fotografei. Na hora do grito, disparei sem pensar. (Ela olha o visor e empalidece.) Tem uma mulher de branco no meio das árvores.", next: "d1_shore_3" },
   d1_shore_3: { bg: "shore_night", show: "hel", speaker: "hel", text: "Foi uma garça. Todo mundo de volta para os chalés, agora. (A voz dela não treme, mas as mãos sim.) Ninguém anda sozinho hoje.", next: "d1_walk" },
   d1_walk: { bg: "shore_night", show: null, text: "O grupo se desfaz em duplas. Quem me acompanha de volta?",
+    alt: [
+      { if: { jealousy: { val: BOND.refuse } }, text: "O grupo se desfaz em duplas. Val passa por mim mancando de leve e pede a lanterna de outra pessoa. Quem me acompanha de volta?" },
+      { if: { jealousy: { luna: BOND.refuse } }, text: "O grupo se desfaz em duplas. Luna guarda a câmera e vai embora com um casal de hóspedes, sem olhar para mim. Quem me acompanha de volta?" },
+      { if: { jealousy: { isa: BOND.refuse } }, text: "O grupo se desfaz em duplas. Isabela distribui as lanternas, me entrega a minha sem dizer nada e segue na frente. Quem me acompanha de volta?" },
+      { if: { jealousy: { mar: BOND.refuse } }, text: "O grupo se desfaz em duplas. Marina sai de braço dado com a cozinheira e só acena de longe. Quem me acompanha de volta?" }
+    ],
     choices: [
-      { text: "Val, que segura uma lanterna e finge não mancar", if: { any: [ { flag: "val_knee" }, { aff: { val: 20 } } ] }, aff: { val: 3 }, next: "d1n_val_1" },
-      { text: "Luna, que não larga a câmera", if: { any: [ { flag: "luna_portrait" }, { aff: { luna: 15 } } ] }, aff: { luna: 3 }, next: "d1n_luna_1" },
-      { text: "Isabela, sozinha perto da trilha do chalé 12", if: { any: [ { flag: "isa_archive" }, { aff: { isa: 15 } } ] }, aff: { isa: 3 }, next: "d1n_isa_1" },
-      { text: "Marina, que vai fechar o bar", if: { any: [ { flag: "mar_saci" }, { aff: { mar: 18 } } ] }, aff: { mar: 3 }, next: "d1n_mar_1" },
+      { text: "Val, que segura uma lanterna e finge não mancar", if: { any: [ { flag: "val_knee" }, { aff: { val: 20 } } ], not: { jealousy: { val: BOND.refuse } } }, aff: { val: 3 }, next: "d1n_val_1" },
+      { text: "Luna, que não larga a câmera", if: { any: [ { flag: "luna_portrait" }, { aff: { luna: 15 } } ], not: { jealousy: { luna: BOND.refuse } } }, aff: { luna: 3 }, next: "d1n_luna_1" },
+      { text: "Isabela, sozinha perto da trilha do chalé 12", if: { any: [ { flag: "isa_archive" }, { aff: { isa: 15 } } ], not: { jealousy: { isa: BOND.refuse } } }, aff: { isa: 3 }, next: "d1n_isa_1" },
+      { text: "Marina, que vai fechar o bar", if: { any: [ { flag: "mar_saci" }, { aff: { mar: 18 } } ], not: { jealousy: { mar: BOND.refuse } } }, aff: { mar: 3 }, next: "d1n_mar_1" },
       { text: "Helena, que me chama com um gesto", if: { any: [ { flag: "intrigued_hel" }, { flag: "hel_cellar" }, { aff: { hel: 8 } } ] }, aff: { hel: 4 }, next: "d1n_hel_1" },
       { text: "Camila, que vai começar a ronda", if: { any: [ { flag: "joined_cam" }, { flag: "cam_fence" }, { aff: { cam: 12 } } ] }, aff: { cam: 3 }, next: "d1n_cam_1" },
       { text: "Volto sozinho.", next: "d1n_solo_1" }
@@ -272,8 +310,12 @@ Object.assign(SCRIPT, {
   d1n_val_2: { bg: "trail", show: "val", expr: "concentrada", speaker: "val", text: "Aquelas luzes... eu vi igualzinho com sete anos. Meu avô me levou pra ver e disse que o Boitatá só aparece quando a mata está com medo. Do que será que ela tem medo agora?",
     choices: [
       { text: "\"Do que tem além da cerca norte, talvez.\"", aff: { val: 4 }, flag: "val_north", next: "d1n_val_3" },
-      { text: "\"Agora, de você subir aquela parede de novo.\"", aff: { val: 6 }, next: "d1n_val_3" }
+      { text: "\"Agora, de você subir aquela parede de novo.\"", aff: { val: 6 }, next: "d1n_val_3" },
+      { text: "\"O joelho é mais sério do que você conta, não é?\"", if: { trust: { val: BOND.trust } }, aff: { val: 6 }, flag: "val_surgery", next: "d1n_val_2t" },
+      { text: "Paro de andar. \"Fica mais um minuto aqui comigo.\"", if: { attraction: { val: BOND.attraction } }, aff: { val: 6 }, flag: "val_moment", next: "d1n_val_2a" }
     ] },
+  d1n_val_2t: { bg: "trail", show: "val", expr: "concentrada", speaker: "val", text: "(Ela demora três passos para responder.) O médico falou em cirurgia. Seis meses sem parede. Você é a primeira pessoa pra quem eu digo isso em voz alta.", next: "d1n_val_3" },
+  d1n_val_2a: { bg: "trail", show: "val", expr: "feliz", speaker: "val", text: "(Ela não faz piada nenhuma. Só encosta a testa na minha, de olhos fechados, com a lanterna apagada entre nós dois.) Um minuto. Depois você me ajuda com o degrau.", next: "d1n_val_3" },
   d1n_val_3: { flag: "seen_d1_val", cg: "sc_d1_val", bg: "trail", show: "val", text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Refaz a faixa? A sua ficou melhor que a minha.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim.",
     alt: [ { if: { notFlag: "val_knee" }, text: "Na porta do chalé dela, Val senta na mureta embaixo da figueira e estica a perna. \"Enrola a faixa pra mim? Sozinha nunca fica firme.\" Enquanto enrolo a faixa no joelho dela, Val apoia o rosto no outro joelho e não tira os olhos de mim." } ], endScene: true, next: "d1_end" },
 
@@ -281,8 +323,12 @@ Object.assign(SCRIPT, {
   d1n_luna_2: { bg: "cabin", show: "luna", speaker: "luna", text: "(Sob a luz vermelha, as fotos vão aparecendo no banho de revelação.) Em todas que eu tirei hoje ela tá mais perto. Na primeira, no meio do lago. Na última, na margem.",
     choices: [
       { text: "Seguro a mão dela. \"A gente olha o resto amanhã.\"", aff: { luna: 6 }, next: "d1n_luna_3" },
-      { text: "\"Me mostra. Quero ver tudo.\"", aff: { luna: 3 }, flag: "luna_evidence", next: "d1n_luna_3" }
+      { text: "\"Me mostra. Quero ver tudo.\"", aff: { luna: 3 }, flag: "luna_evidence", next: "d1n_luna_3" },
+      { text: "\"Por que você nunca se fotografa? De verdade.\"", if: { trust: { luna: BOND.trust } }, aff: { luna: 6 }, flag: "luna_past", next: "d1n_luna_2t" },
+      { text: "Chego mais perto, até nossos ombros se encostarem.", if: { attraction: { luna: BOND.attraction } }, aff: { luna: 6 }, flag: "luna_moment", next: "d1n_luna_2a" }
     ] },
+  d1n_luna_2t: { bg: "cabin", show: "luna", expr: "timida", speaker: "luna", text: "(Ela mexe na bandeja antes de responder.) Uma professora assinou um ensaio meu como se fosse dela. Depois disso eu parei de aparecer em qualquer coisa. Com você, eu esqueci de me esconder.", next: "d1n_luna_3" },
+  d1n_luna_2a: { bg: "cabin", show: "luna", expr: "timida", speaker: "luna", text: "(Ela não recua. Na luz vermelha, vira o rosto devagar, e a ponta do nariz dela roça no meu.) ...Se a última foto queimar, a culpa é sua.", next: "d1n_luna_3" },
   d1n_luna_3: { flag: "seen_d1_luna", cg: "sc_d1_luna", bg: "cabin", show: "luna", text: "A última foto surge devagar no banho: a figueira do casarão, à noite, e um casal se beijando embaixo dela. Somos nós dois. Luna levanta o papel molhado, de boca aberta. \"{name}... eu nunca tirei essa foto.\"", endScene: true, next: "d1_end" },
 
   d1n_isa_1: { music: null, bg: "office", time: "Dia 1 · 22h00", show: "isa", expr: "seria", speaker: "isa", text: "A Helena contou a história da minha tia-avó como se fosse lenda. Na frente de todo mundo. Ela sabia, {name}. Sempre soube.",
@@ -290,8 +336,12 @@ Object.assign(SCRIPT, {
   d1n_isa_2: { bg: "office", show: "isa", speaker: "isa", text: "(Ela solta o coque e esfrega os olhos.) Amanhã eu vou atrás do que sobrou do chalé 13. Com ou sem regra da cerca norte.",
     choices: [
       { text: "\"Então eu vou com você.\"", aff: { isa: 8 }, flag: "isa_pact", next: "d1n_isa_3" },
-      { text: "\"Fala com a Helena primeiro.\"", aff: { isa: 2, hel: 2 }, next: "d1n_isa_3" }
+      { text: "\"Fala com a Helena primeiro.\"", aff: { isa: 2, hel: 2 }, next: "d1n_isa_3" },
+      { text: "\"Me conta o resto. O que você não disse pra ninguém.\"", if: { trust: { isa: BOND.trust } }, aff: { isa: 8 }, flag: "isa_bank", next: "d1n_isa_2t" },
+      { text: "Afasto com cuidado a mecha que caiu no rosto dela.", if: { attraction: { isa: BOND.attraction } }, aff: { isa: 8 }, flag: "isa_moment", next: "d1n_isa_2a" }
     ] },
+  d1n_isa_2t: { bg: "office", show: "isa", expr: "seria", speaker: "isa", text: "(Ela confere se a porta está trancada.) O banco deu prazo até o fim da semana. Sem os contratos do terreno, o retiro fecha. Eu carrego isso sozinha há meses, {name}.", next: "d1n_isa_3" },
+  d1n_isa_2a: { bg: "office", show: "isa", expr: "sorriso", speaker: "isa", text: "(Ela segura meu pulso e, em vez de afastar, deixa minha mão onde está.) Isso não estava no cronograma. (Pausa.) Pode ficar.", next: "d1n_isa_3" },
   d1n_isa_3: { flag: "seen_d1_isa", cg: "sc_d1_isa", bg: "office", show: "isa", expr: "sorriso", text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre o registro de novo à luz do lampião, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar.",
     alt: [ { if: { notFlag: "isa_archive" }, text: "Pela primeira vez, Isabela sorri sem ironia nenhuma. Ela abre à luz do lampião o registro de hóspedes de 1987, que achou hoje no arquivo, apoia o rosto na mão e lê em voz alta o nome da tia-avó, como quem apresenta alguém. Ficamos ali até o chá esfriar." } ], endScene: true, next: "d1_end" },
 
@@ -300,8 +350,12 @@ Object.assign(SCRIPT, {
   d1n_mar_2: { bg: "bar", show: "mar", speaker: "mar", text: "Sabe o que me assusta de verdade? Não é fantasma. É ficar mais uma temporada aqui e nunca abrir meu bar. (Ela gira o copo.) Isso sim é assombração.",
     choices: [
       { text: "\"Então esse é o último verão. Eu cobro.\"", aff: { mar: 6 }, flag: "mar_promise", next: "d1n_mar_3" },
-      { text: "\"E se o bar fosse aqui?\"", aff: { mar: 3 }, next: "d1n_mar_3" }
+      { text: "\"E se o bar fosse aqui?\"", aff: { mar: 3 }, next: "d1n_mar_3" },
+      { text: "\"O que te segura aqui, de verdade?\"", if: { trust: { mar: BOND.trust } }, aff: { mar: 6 }, flag: "mar_past", next: "d1n_mar_2t" },
+      { text: "Dou a volta no balcão e paro ao lado dela.", if: { attraction: { mar: BOND.attraction } }, aff: { mar: 6 }, flag: "mar_moment", next: "d1n_mar_2a" }
     ] },
+  d1n_mar_2t: { bg: "bar", show: "mar", expr: "neutro", speaker: "mar", text: "(Ela para de girar o copo.) Eu já tive o dinheiro, há dois anos. Foi todo pro hospital do meu avô, e eu faria de novo. Só não conto porque não quero ninguém com pena de mim.", next: "d1n_mar_3" },
+  d1n_mar_2a: { bg: "bar", show: "mar", expr: "feliz", speaker: "mar", text: "(Ela apaga metade das luzes sem tirar os olhos de mim e arruma a gola da minha camisa, que não precisava de arrumação.) Do lado de cá do balcão ninguém finge que veio só pela bebida.", next: "d1n_mar_3" },
   d1n_mar_3: { flag: "seen_d1_mar", cg: "sc_d1_mar", bg: "bar", show: "mar", expr: "feliz", text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado do gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha.",
     alt: [ { if: { notFlag: "mar_bar" }, text: "Marina vai até a janela e serve a dose do Saci no parapeito, ao lado de um gorro vermelho e de um cachimbo que nenhum de nós lembra de ter visto antes. Ela me passa a garrafa. Em algum lugar do salão, uma cadeira se arrasta sozinha. Nenhum de nós olha." } ], endScene: true, next: "d1_end" },
 
@@ -313,8 +367,12 @@ Object.assign(SCRIPT, {
       { if: { notFlag: "isa_archive" }, text: "Você quer perguntar se a história é verdade. Todo mundo quer. (Ela tira os óculos.) Eu tinha dezessete anos e trabalhava na cozinha naquele julho. Eu vi a hóspede entrar no lago. Adèle Moreau. Sim, Moreau, como a Isabela." } ],
     choices: [
       { text: "\"Por que você nunca contou isso pra Isabela?\"", aff: { hel: 4 }, flag: "hel_truth", next: "d1n_hel_3" },
-      { text: "Fico em silêncio e deixo ela continuar.", aff: { hel: 7 }, next: "d1n_hel_3" }
+      { text: "Fico em silêncio e deixo ela continuar.", aff: { hel: 7 }, next: "d1n_hel_3" },
+      { text: "\"E o que você nunca contou à polícia?\"", if: { trust: { hel: BOND.trust } }, aff: { hel: 7 }, flag: "hel_silence", next: "d1n_hel_2t" },
+      { text: "Ofereço a mão a ela, por cima da mesa.", if: { attraction: { hel: BOND.attraction } }, aff: { hel: 7 }, flag: "hel_moment", next: "d1n_hel_2a" }
     ] },
+  d1n_hel_2t: { bg: "office", show: "hel", expr: "neutro", speaker: "hel", text: "(Ela gira a taça até o vinho parar.) Que ela olhou para trás. Para mim. E que eu não gritei. Faz quase quarenta anos que eu ensaio esse grito.", next: "d1n_hel_3" },
+  d1n_hel_2a: { bg: "office", show: "hel", expr: "sorriso", speaker: "hel", text: "Fazia tempo que ninguém me oferecia a mão sem querer alguma coisa. (Os dedos dela se fecham nos meus.) Você quer. Mas pelo menos não esconde.", next: "d1n_hel_3" },
   d1n_hel_3: { flag: "seen_d1_hel", cg: "sc_d1_hel", bg: "office", show: "hel", expr: "sorriso", text: "\"Algumas histórias a gente conta na fogueira para não ter que contar de verdade\", diz Helena. Ela gira o vinho na taça, encosta na balaustrada ao meu lado e, quando nossos braços se tocam, não tem pressa nenhuma de se afastar.", endScene: true, next: "d1_end" },
 
   d1n_cam_1: { music: "suspense", bg: "forest_mist", time: "Dia 1 · 22h00", show: "cam", speaker: "cam", text: "Regra é regra: ninguém anda sozinho. Nem eu. Então você vem na ronda comigo. Lanterna na mão.",
@@ -322,8 +380,12 @@ Object.assign(SCRIPT, {
   d1n_cam_2: { bg: "forest_mist", show: "cam", expr: "oculos", speaker: "cam", text: "Na Patagônia, eu perdi um cliente na neblina. Ele seguiu uma luz achando que era o acampamento. Achamos ele três dias depois, vivo, jurando que uma mulher tinha chamado o nome dele.",
     choices: [
       { text: "\"Não foi culpa sua.\"", aff: { cam: 6 }, next: "d1n_cam_3" },
-      { text: "\"Por isso a regra número um.\"", aff: { cam: 4 }, flag: "cam_trust", next: "d1n_cam_3" }
+      { text: "\"Por isso a regra número um.\"", aff: { cam: 4 }, flag: "cam_trust", next: "d1n_cam_3" },
+      { text: "\"E você? Também ouviu a voz?\"", if: { trust: { cam: BOND.trust } }, aff: { cam: 6 }, flag: "cam_voice", next: "d1n_cam_2t" },
+      { text: "Seguro a mão dela, a que não está com a lanterna.", if: { attraction: { cam: BOND.attraction } }, aff: { cam: 6 }, flag: "cam_moment", next: "d1n_cam_2a" }
     ] },
+  d1n_cam_2t: { bg: "forest_mist", show: "cam", expr: "oculos", speaker: "cam", text: "(O rádio chia, e ela abaixa o volume até o fim.) Ouvi. Ela disse o meu nome também. Eu nunca coloquei isso no relatório. Você é o primeiro a saber.", next: "d1n_cam_3" },
+  d1n_cam_2a: { bg: "forest_mist", show: "cam", expr: "sorriso", speaker: "cam", text: "(Ela entrelaça os dedos nos meus e continua andando, no mesmo passo.) Isso é pela segurança da dupla. (Meio sorriso.) Se alguém perguntar, está no protocolo.", next: "d1n_cam_3" },
   d1n_cam_3: { flag: "seen_d1_cam", cg: "sc_d1_cam", bg: "forest_mist", show: "cam", expr: "sorriso", text: "Uma voz de mulher chama \"{name}\" da direção da cerca norte. Camila segura meu pulso com força e não deixa eu me virar. Só me solta na porta do chalé, e mesmo assim devagar.", endScene: true, next: "d1_end" },
 
   d1n_solo_1: { music: "suspense", bg: "forest_mist", time: "Dia 1 · 22h00", show: null, text: "Volto sozinho. A neblina engole a lanterna depois de dois metros. A trilha que eu fiz três vezes hoje parece outra.", fx: "dark", next: "d1n_solo_2" },
