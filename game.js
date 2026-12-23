@@ -8,6 +8,26 @@
   const SAVE_KEY = "campTemptation.save.";
   const SETTINGS_KEY = "campTemptation.settings";
 
+  /* ---------- Armazenamento ----------
+     Se o navegador bloquear ou encher o localStorage, o jogo segue na memória e avisa uma vez. */
+  const memory = {};
+  let storageWarned = false;
+  const storage = {
+    getItem(k) {
+      if (k in memory) return memory[k];
+      try { return localStorage.getItem(k); } catch (e) { return null; }
+    },
+    setItem(k, v) {
+      try { localStorage.setItem(k, v); delete memory[k]; }
+      catch (e) {
+        memory[k] = v;
+        if (storageWarned) return;
+        storageWarned = true;
+        setTimeout(() => toast(null, "Este navegador não está guardando o progresso. Ele se perde ao fechar a página."));
+      }
+    }
+  };
+
   /* ---------- Estado ---------- */
   const newState = () => ({
     bonds: Object.fromEntries(Object.keys(RELATIONS).map(k => [k, { trust:0, attraction:0, jealousy:0 }])),
@@ -22,9 +42,9 @@
 
   const settings = Object.assign(
     { volume: 60, ambient: 70, sfx: true, speed: 35, side: "right", dlgAlpha: 82 },
-    JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}")
+    JSON.parse(storage.getItem(SETTINGS_KEY) || "{}")
   );
-  const saveSettings = () => localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+  const saveSettings = () => storage.setItem(SETTINGS_KEY, JSON.stringify(settings));
 
   /* ---------- Áudio (beeps gerados, sem arquivos) ---------- */
   let actx = null;
@@ -204,10 +224,16 @@
       box.appendChild(map);
       renderPhone();
     }
+    // O clique que termina a fala pode ser duplo; o segundo não deve escolher nada
+    const shownAt = performance.now();
     list.filter((c) => test(c.if)).forEach((c, i) => {
       const b = document.createElement("button");
       b.innerHTML = `<span class="k">${i + 1}</span>${esc(fmt(c.text))}${c.if?.trust ? '<span class="bond-tag">Confiança</span>' : c.if?.attraction ? '<span class="bond-tag">Atração</span>' : ""}`;
-      b.onclick = (e) => { e.stopPropagation(); choose(c); };
+      b.onclick = (e) => {
+        e.stopPropagation();
+        if (e.detail && performance.now() - shownAt < 400) return; // detail 0 = teclado
+        choose(c);
+      };
       box.appendChild(b);
     });
   }
@@ -356,7 +382,10 @@
   /* ---------- Celular ---------- */
   const phone = { screen: "home", chat: null, contact: null, tab: "photos", view: null };
   const phoneIsOpen = () => !game.classList.contains("phone-closed");
-  function openPhone() { game.classList.remove("phone-closed"); renderPhone(); }
+  function openPhone() {
+    if (!phoneIsOpen()) $("toast").classList.add("hidden"); // o aviso cobriria o topo do celular
+    game.classList.remove("phone-closed"); renderPhone();
+  }
   function closePhone() { game.classList.add("phone-closed"); }
   function togglePhone() { sfxClick(); phoneIsOpen() ? closePhone() : openPhone(); }
 
@@ -399,12 +428,12 @@
   const avatar = (k) => `<div class="avatar" style="--c:${CHARACTERS[k].color}">${CHARACTERS[k].initial}${CHARACTERS[k].hidden ? "" : img(ART.avatar(k))}</div>`;
   const photoTile = (id, cls = "") => { const p = PHOTOS[id]; return `<div class="ph ${cls}" style="background:${p.grad}" data-photo="${id}">${p.icon}${img(ART.photo(id), "art")}<div class="ph-cap">${esc(p.title)}</div></div>`; };
   const collectionKey = "campTemptation.collection";
-  const collection = new Set(JSON.parse(localStorage.getItem(collectionKey) || "[]"));
+  const collection = new Set(JSON.parse(storage.getItem(collectionKey) || "[]"));
 
   // O que muda as falas de uma cena. Fica guardado por cena, para a Galeria
   // repetir a partida em que ela foi vivida e não a partida atual.
   const memoryKey = "campTemptation.sceneMemory";
-  const sceneMemory = JSON.parse(localStorage.getItem(memoryKey) || "{}");
+  const sceneMemory = JSON.parse(storage.getItem(memoryKey) || "{}");
   const sceneContext = ({ name, flags, aff, bonds }) =>
     JSON.parse(JSON.stringify({ name, flags, aff, bonds: bonds || newState().bonds }));
 
@@ -421,10 +450,10 @@
       const finishing = start && SCRIPT[state.node]?.endScene;
       if (finishing || !sceneMemory[sc.id]) {
         sceneMemory[sc.id] = start || sceneContext(state);
-        localStorage.setItem(memoryKey, JSON.stringify(sceneMemory));
+        storage.setItem(memoryKey, JSON.stringify(sceneMemory));
       }
     }
-    if (collection.size !== before) localStorage.setItem(collectionKey, JSON.stringify([...collection]));
+    if (collection.size !== before) storage.setItem(collectionKey, JSON.stringify([...collection]));
   }
 
   function sceneUnlocked(sc) {
@@ -613,7 +642,7 @@
 
     if (s === "settings") {
       const slots = [1, 2, 3].map((n) => {
-        const raw = localStorage.getItem(SAVE_KEY + n);
+        const raw = storage.getItem(SAVE_KEY + n);
         const info = raw ? JSON.parse(raw) : null;
         return `<div class="slot"><div class="si"><b>Slot ${n}</b><br>${info ? `${esc(info.state.time || "")} · ${new Date(info.at).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}` : "Vazio"}</div>
           <button data-save="${n}">Salvar</button><button data-load="${n}" ${info ? "" : "disabled"}>Carregar</button></div>`;
@@ -710,14 +739,14 @@
   }
 
   /* ---------- Salvar / carregar ---------- */
-  function autosave() { if (!replay) localStorage.setItem(SAVE_KEY + "auto", JSON.stringify({ at: Date.now(), state: S })); }
+  function autosave() { if (!replay) storage.setItem(SAVE_KEY + "auto", JSON.stringify({ at: Date.now(), state: S })); }
   function saveSlot(n) {
     const st = replay ? JSON.parse(replay.snapshot) : S;
-    localStorage.setItem(SAVE_KEY + n, JSON.stringify({ at: Date.now(), state: st }));
+    storage.setItem(SAVE_KEY + n, JSON.stringify({ at: Date.now(), state: st }));
     sfxNotify(); toast(null, `Jogo salvo no slot ${n}.`); renderPhone();
   }
   function loadSlot(n) {
-    const raw = localStorage.getItem(SAVE_KEY + n);
+    const raw = storage.getItem(SAVE_KEY + n);
     if (!raw) return;
     const loaded = JSON.parse(raw).state;
     // Saves antigos marcavam o encontro já na entrada.
@@ -759,19 +788,43 @@
     updateTitleButtons();
   }
   function hideTitle() { $("title").classList.add("hidden"); }
+  function autosaved() {
+    try { return JSON.parse(storage.getItem(SAVE_KEY + "auto"))?.state || null; } catch (e) { return null; }
+  }
+  // Sem a caixa marcada os botões ficam apagados, mas o clique explica o que falta
   function updateTitleButtons() {
-    $("btnNew").disabled = !$("ageCheck").checked;
-    $("btnContinue").disabled = !($("ageCheck").checked && localStorage.getItem(SAVE_KEY + "auto"));
+    const save = autosaved(), locked = !$("ageCheck").checked;
+    $("btnNew").classList.toggle("locked", locked);
+    $("btnContinue").classList.toggle("locked", locked);
+    $("btnContinue").disabled = !save;
+    $("btnContinue").textContent = save?.time ? `Continuar · ${save.time}` : "Continuar";
+    $("btnNew").firstChild.textContent = "Novo jogo ";
+    confirmNew = false;
+    $("titleHint").textContent = "";
+  }
+  let confirmNew = false;
+  function ageOk() {
+    if ($("ageCheck").checked) return true;
+    $("titleHint").textContent = "Marque a caixa acima para entrar.";
+    $("ageCheck").focus();
+    return false;
   }
   $("ageCheck").onchange = updateTitleButtons;
   // Ao recarregar a página, o navegador pode restaurar a caixa marcada sem avisar
   window.addEventListener("pageshow", updateTitleButtons);
   $("btnNew").onclick = () => {
+    if (!ageOk()) return;
+    if (autosaved() && !confirmNew) {
+      confirmNew = true;
+      $("btnNew").firstChild.textContent = "Começar do zero mesmo assim ";
+      $("titleHint").textContent = "Isso substitui o progresso automático. Os slots salvos e a Galeria continuam.";
+      return;
+    }
     S = newState(); replay = null; hideTitle(); updateBadge();
     phone.screen = "home"; phone.tab = "photos"; game.classList.add("phone-closed");
     goto("start");
   };
-  $("btnContinue").onclick = () => loadSlot("auto");
+  $("btnContinue").onclick = () => { if (ageOk()) loadSlot("auto"); };
 
   /* ---------- Entrada ---------- */
   $("dialogue").addEventListener("click", (e) => { if (!e.target.closest("#nameInput")) advance(); });
@@ -783,14 +836,18 @@
     if (e.target.tagName === "INPUT") return;
     if (e.key === "c" || e.key === "C") return togglePhone();
     if (phoneIsOpen() && phone.screen === "map" && e.key !== "Escape") return;
-    if (e.key === " " || e.key === "Enter") { e.preventDefault(); return advance(); }
+    if (e.key === " " || e.key === "Enter") {
+      // Quem navega com Tab aciona o botão em foco; fora das escolhas e do celular, a tecla avança a fala
+      if (e.target.closest(phoneIsOpen() ? "#choices, #phone" : "#choices")) return;
+      e.preventDefault(); return advance();
+    }
     if (/^[1-9]$/.test(e.key)) { const b = $("choices").querySelectorAll("button:not(.map-link)")[+e.key - 1]; if (b) b.click(); }
     if (e.key === "Escape" && phoneIsOpen() && phone.screen !== "home") phoneGo(PARENT[phone.screen] || "home");
   });
 
   for (const slot of ["auto", 1, 2, 3]) {
     try {
-      const save = JSON.parse(localStorage.getItem(SAVE_KEY + slot));
+      const save = JSON.parse(storage.getItem(SAVE_KEY + slot));
       if (save?.state) collectDiscoveries(Object.assign(newState(), save.state));
     } catch (error) {
       console.warn("Falha ao ler a coleção do slot", slot, error);
